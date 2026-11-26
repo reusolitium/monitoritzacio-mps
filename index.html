@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0e2a47">
+<meta name="theme-color" content="#25698a">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22,28 +22,33 @@
    COLOUR and TYPE: blau nit #0e2a47 de fons de capçalera, semàfor verd/àmbar/vermell; Atkinson Hyperlegible, pensada per llegir-se bé.
    LAYOUT: una sola columna, cercador a dalt amb el polze, resultat a sota ocupant la pantalla. */
 :root{color-scheme:light dark;
-  --bg:light-dark(#f2f4f7,#0b1420); --card:light-dark(#ffffff,#152233); --ink:light-dark(#0e1b2b,#eef3f8); --ink2:light-dark(#4f6075,#a9b7c8);
-  --line:light-dark(#d9e0e8,#25364a); --navy:#0e2a47;
-  --ok:#0a8f2a; --okbg:light-dark(#e3f6e7,#0f2e18); --warn:#b45f06; --warnbg:light-dark(#fff1dc,#33240f);
-  --no:#c62828; --nobg:light-dark(#fde7e7,#3a1717); --na:#5b6b7f; --nabg:light-dark(#eceff3,#1d2a3a); --yel:#ffd43b}
+  --bg:light-dark(#f1f5f7,#0c1a21); --card:light-dark(#ffffff,#13262f); --ink:light-dark(#11303d,#eaf2f5); --ink2:light-dark(#4d6672,#a6bcc6);
+  --line:light-dark(#d6e1e7,#24414f); --navy:#25698a; --brand:#25698a; --green:#69b437;
+  --ok:light-dark(#3d7a17,#8fd05f); --okbg:light-dark(#ebf6e2,#17301a); --warn:light-dark(#b45f06,#ffb74d); --warnbg:light-dark(#fff1dc,#33240f);
+  --no:light-dark(#c62828,#ff8a80); --nobg:light-dark(#fde7e7,#3a1717); --na:light-dark(#5b6b7f,#b0bec5); --nabg:light-dark(#eceff3,#1d2a3a); --yel:#ffd43b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-header{background:var(--navy);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 70px}
+.brandbar{background:#fff;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:4px solid var(--green)}
+.brandbar img{height:30px;width:auto;display:block}
+.brandbar span{font-size:14px;color:#4d6672}
+header{background:linear-gradient(160deg,#25698a 0%,#1d5671 100%);color:#fff;padding:20px 18px 72px}
 header h1{margin:0;font-size:24px;line-height:1.1}
-header p{margin:6px 0 0;color:#b9c8da;font-size:15px}
+header p{margin:10px 0 0;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);color:#fff;font-size:15px;padding:5px 12px 5px 10px;border-radius:999px}
+header p::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(105,180,55,.3)}
 main{max-width:620px;margin:-56px auto 0;padding:0 14px 40px}
-form{display:flex;gap:10px;background:var(--card);padding:12px;border-radius:20px;box-shadow:0 8px 24px rgba(14,42,71,.18)}
+form{display:flex;gap:10px;background:var(--card);padding:12px;border-radius:20px;box-shadow:0 10px 28px rgba(18,62,82,.20)}
 input{flex:1;font:inherit;font-size:26px;font-weight:700;letter-spacing:.02em;padding:14px 14px;border:2px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);text-transform:uppercase;min-height:64px}
 input::placeholder{text-transform:none;font-weight:400;font-size:19px;color:var(--ink2);letter-spacing:0}
-input:focus{outline:none;border-color:#2f7de1}
+input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(105,180,55,.25)}
 button{font:inherit;cursor:pointer}
-.go{font-size:20px;font-weight:700;border:0;border-radius:14px;background:#2f7de1;color:#fff;padding:0 20px;min-height:64px}
-.go:focus-visible,.chip:focus-visible,.pick:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+.go{font-size:20px;font-weight:700;border:0;border-radius:14px;background:var(--brand);color:#fff;padding:0 20px;min-height:64px}
+.go:active{background:#1d5671}
+.go:focus-visible,.chip:focus-visible,.pick:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 .hint{color:var(--ink2);font-size:16px;margin:12px 4px 0}
 .res{margin-top:16px}
-.status{border-radius:20px;padding:22px 20px;display:flex;gap:16px;align-items:center}
+.status{border-radius:20px;padding:22px 20px;display:flex;gap:16px;align-items:center;border-left:8px solid currentColor}
 .status .ic{font-size:56px;line-height:1;font-weight:700;width:64px;text-align:center;flex:none}
 .status .w{font-size:32px;font-weight:700;line-height:1.1}
 .status .s{font-size:19px;margin-top:6px}
@@ -69,19 +74,28 @@ button{font:inherit;cursor:pointer}
 .admin .msg{margin-top:10px;color:var(--ink)}
 .off{margin-top:10px;background:var(--nabg);color:var(--ink);border-radius:14px;padding:10px 14px;font-size:16px}
 .load{color:var(--ink2);font-size:18px;margin:14px 4px}
-.inst{margin-top:14px;background:var(--card);border:2px solid #2f7de1;border-radius:18px;padding:16px 18px}
+.inst{margin-top:14px;background:var(--card);border:2px solid var(--green);border-radius:18px;padding:16px 18px}
 .inst b{display:block;font-size:20px}
 .inst p{margin:6px 0 0;font-size:17px;color:var(--ink2)}
 .inst .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 .inst button{border-radius:12px;padding:12px 18px;font-size:18px;font-weight:700;min-height:52px;border:1px solid var(--line);background:transparent;color:var(--ink)}
-.inst button.y{background:#2f7de1;border-color:#2f7de1;color:#fff}
+.inst button.y{background:var(--brand);border-color:var(--brand);color:#fff}
 .share{display:inline-block;vertical-align:-3px;width:20px;height:22px}
+.legend{margin-top:16px;background:var(--card);border-radius:18px;padding:8px 16px}
+.legend h2{font-size:16px;color:var(--ink2);font-weight:400;margin:10px 2px 4px}
+.legend div{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:17px}
+.legend div:last-child{border:0}
+.legend i{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:18px}
+.legend b{display:block}
+.legend small{color:var(--ink2);font-size:15px}
+footer{max-width:620px;margin:0 auto;padding:0 18px 28px;color:var(--ink2);font-size:14px;display:flex;justify-content:space-between;gap:12px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){.res>*{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
 @media (max-width:420px){.status .w{font-size:28px}.status .ic{font-size:46px;width:50px}input{font-size:22px}}
 </style>
 </head>
 <body>
+<div class="brandbar"><img src="logo-solitium.png" alt="Grupo Solitium"><span>Tècnics de camp</span></div>
 <header>
   <h1>Monitorització MPS</h1>
   <p id="info">Carregant dades…</p>
@@ -100,7 +114,15 @@ button{font:inherit;cursor:pointer}
     <div class="row"><button class="y" id="instGo" hidden>Instal·lar</button><button id="instNo">Ara no</button></div>
   </div>
   <div class="recent" id="recent" hidden><h2>Últimes cerques</h2><div class="chips" id="chips"></div></div>
+  <div class="legend" id="legend">
+    <h2>Què vol dir cada resultat</h2>
+    <div><i class="st-ok">✓</i><span><b>Monitoritzada</b><small>Ha reportat en els últims 7 dies</small></span></div>
+    <div><i class="st-warn">⏱</i><span><b>Fa dies que no reporta</b><small>És a MPS però fa més de 7 dies que no envia dades</small></span></div>
+    <div><i class="st-no">✕</i><span><b>No monitoritzada</b><small>No és a MPS: cal donar-la d'alta</small></span></div>
+    <div><i class="st-na">–</i><span><b>No monitoritzable</b><small>Model que no es pot connectar a MPS</small></span></div>
+  </div>
 </main>
+<footer><span>Grupo Solitium</span><span>Dades: MPS Monitor</span></footer>
 <script>
 {
 const EP=Date.UTC(2020,0,1), DAY=86400000, THR=7;
@@ -137,7 +159,7 @@ function describe(contract,ser){
   return {contract,ser,epson,st};
 }
 function show(res){
-  const o=$('res');
+  const o=$('res'); $('legend').hidden=true;
   if(res.err){o.innerHTML=`<div class="status st-na"><div class="ic">!</div><div><div class="w">${esc(res.err)}</div></div></div>`;return;}
   if(res.none){o.innerHTML=`<div class="status st-na"><div class="ic">?</div><div><div class="w">No trobada</div><div class="s">${esc(res.none)} no surt al repartiment. Revisa el número.</div></div></div>`;return;}
   if(res.hits){o.innerHTML=`<p class="hint" style="margin-top:0">Hi ha diverses màquines que acaben així. Tria-la:</p><div class="picks">`+res.hits.slice(0,6).map((h,i)=>`<button class="pick" data-i="${i}">${esc(h.ser||h.contract)}<small>${h.contract?'ID '+esc(h.contract):''}</small></button>`).join('')+'</div>';
