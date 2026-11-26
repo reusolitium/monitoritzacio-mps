@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Actualitzar dades · Monitorització MPS</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--ink:#0e1b2b;--ink2:#4f6075;--line:#d9e0e8;--navy:#0e2a47;--blue:#2f7de1;--ok:#0a8f2a;--okbg:#e3f6e7;--warn:#b45f06;--warnbg:#fff1dc;--no:#c62828;--nobg:#fde7e7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+header{background:var(--navy);color:#fff;padding:22px 24px 64px}
+header h1{margin:0;font-size:26px}
+header p{margin:4px 0 0;color:#b9c8da}
+main{max-width:760px;margin:-44px auto 40px;padding:0 16px;display:grid;gap:16px}
+section{background:var(--card);border-radius:18px;padding:20px 22px;box-shadow:0 6px 20px rgba(14,42,71,.10)}
+h2{margin:0 0 10px;font-size:19px}
+.now{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.now div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.now b{display:block;font-size:22px}
+.now span{color:var(--ink2);font-size:14px}
+.drop{display:block;border:2px dashed #9fb3c8;border-radius:16px;padding:28px 16px;text-align:center;cursor:pointer;color:var(--ink2)}
+.drop.on{border-color:var(--blue);background:#eaf2fd;color:var(--ink)}
+.drop b{color:var(--ink);font-size:19px;display:block;margin-bottom:4px}
+input[type=file]{display:none}
+.msg{border-radius:12px;padding:12px 14px;margin-top:12px}
+.msg.ok{background:var(--okbg);color:#085e1c}.msg.warn{background:var(--warnbg);color:#7a4004}.msg.no{background:var(--nobg);color:#8e1b1b}
+ul.sum{margin:8px 0 0;padding-left:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+button{font:inherit;font-weight:700;border-radius:12px;padding:12px 18px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink)}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.drop:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input[type=password]{font:inherit;flex:1;min-width:240px;padding:11px 12px;border:1px solid var(--line);border-radius:12px}
+small,.help{color:var(--ink2);font-size:15px}
+details summary{cursor:pointer;color:var(--ink2)}
+[hidden]{display:none!important}
+@media(max-width:560px){.now{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Actualitzar dades</h1>
+  <p>Aplicació de monitorització MPS per als tècnics</p>
+</header>
+<main>
+  <section>
+    <h2>Dades publicades ara</h2>
+    <div class="now">
+      <div><b id="nDate">–</b><span>Data de l'últim report MPS</span></div>
+      <div><b id="nRep">–</b><span>Màquines al repartiment</span></div>
+      <div><b id="nMps">–</b><span>Amb dades a MPS</span></div>
+    </div>
+    <p class="help" id="nFiles"></p>
+  </section>
+
+  <section>
+    <h2>1. Arrossega els fitxers</h2>
+    <label class="drop" id="drop" tabindex="0">
+      <b>Export de MPS i, si ha canviat, el repartiment</b>
+      Arrossega'ls aquí o fes clic per triar-los (.xlsx). Pots posar-ne un o tots dos alhora.
+      <input type="file" id="file" accept=".xlsx,.xls" multiple>
+    </label>
+    <div id="res"></div>
+  </section>
+
+  <section>
+    <h2>2. Publica</h2>
+    <div class="row">
+      <input type="password" id="tok" placeholder="Clau de GitHub (només el primer cop)" autocomplete="off" aria-label="Clau de GitHub">
+      <button id="forget" type="button">Oblidar la clau</button>
+    </div>
+    <div class="row">
+      <button class="main" id="pub" disabled>Publicar a l'aplicació</button>
+      <button id="dl" disabled>Descarregar data.json</button>
+    </div>
+    <div id="pmsg"></div>
+    <details style="margin-top:14px"><summary>Com aconseguir la clau de GitHub</summary>
+      <ol class="help">
+        <li>A github.com: foto de perfil → <i>Settings</i> → <i>Developer settings</i> → <i>Personal access tokens</i> → <i>Fine-grained tokens</i> → <i>Generate new token</i>.</li>
+        <li><i>Repository access</i>: <i>Only select repositories</i> → <code>monitoritzacio-mps</code>.</li>
+        <li><i>Permissions</i> → <i>Contents</i>: <i>Read and write</i>. Caducitat: la que vulguis (màxim 1 any).</li>
+        <li>Copia la clau i enganxa-la aquí. Es desa només en aquest navegador.</li>
+      </ol>
+      <p class="help">Sense clau també pots fer servir «Descarregar data.json» i pujar-lo a GitHub a mà (<i>Add file → Upload files</i>).</p>
+    </details>
+  </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const OWNER='reusolitium', REPO='monitoritzacio-mps', BR='main', PATH='data.json';
+const EP=Date.UTC(2020,0,1);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const n=x=>x.toLocaleString('ca-ES');
+const fmt=ms=>{const d=new Date(ms);return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+d.getUTCFullYear();};
+let CUR=null, NEW=null;
+const store={get:k=>{try{return localStorage.getItem(k)||''}catch(_){return ''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(_){}}};
+$('tok').value=store.get('ghToken');
+$('forget').onclick=()=>{store.set('ghToken','');$('tok').value='';};
+
+function paint(D){
+  $('nDate').textContent=fmt(Date.parse(D.date+'Z'));
+  $('nRep').textContent=n(Object.keys(D.rep).length);
+  $('nMps').textContent=n(Object.keys(D.mps).length);
+  $('nFiles').textContent=`Fitxers: MPS «${D.mpsFile}», repartiment «${D.repFile}». Última actualització: ${D.updated}.`;
+}
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{CUR=d;paint(d);}).catch(()=>{$('nFiles').textContent='No s\'han pogut llegir les dades publicades.';});
+
+const toMs=v=>{if(v instanceof Date)return Date.UTC(v.getFullYear(),v.getMonth(),v.getDate(),v.getHours(),v.getMinutes());if(typeof v==='number'){const d=XLSX.SSF.parse_date_code(v);return Date.UTC(d.y,d.m-1,d.d,d.H||0,d.M||0);}
+  const s=String(v??'').trim();let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);if(m)return Date.UTC(+m[3],+m[2]-1,+m[1],+(m[4]||0),+(m[5]||0));m=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2}))?/);return m?Date.UTC(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)):null;};
+function table(wb,need){for(const nm of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:true,defval:null});for(let i=0;i<Math.min(a.length,20);i++){const h=(a[i]||[]).map(c=>String(c??'').trim());if(need.every(x=>h.includes(x)))return {a,i,h};}}return null;}
+const MPSCOLS=['Número de Serie','Fecha de última actualización del dispositivo'], REPCOLS=['Nº','Nº sèrie','Descripció producte'];
+
+async function handle(files){
+  if(!CUR){show([['no','Encara no s\'han carregat les dades publicades. Torna-ho a provar d\'aquí a uns segons.']]);return;}
+  const out=[]; const N=JSON.parse(JSON.stringify(CUR)); let rep=null, mps=[];
+  for(const f of files){
+    try{const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array',cellDates:true});
+      let t=table(wb,REPCOLS); if(t){rep={t,f};continue;}
+      t=table(wb,MPSCOLS); if(t){mps.push({t,f});continue;}
+      out.push(['no',`«${f.name}» no és ni l'export de MPS ni el repartiment (no hi trobo les columnes esperades).`]);
+    }catch(e){out.push(['no',`No s'ha pogut llegir «${f.name}».`]);}
+  }
+  const sum=[];
+  if(rep){const {t,f}=rep;const jn=t.h.indexOf('Nº'),js=t.h.indexOf('Nº sèrie'),jd=t.h.indexOf('Descripció producte'),jt=t.h.indexOf('Tipus');
+    const ex=new Set(N.excl); const R={}; let c=0,cx=0;
+    for(let i=t.i+1;i<t.a.length;i++){const r=t.a[i];if(!r)continue;const k=norm(r[jn]);if(!k)continue;const d=String(r[jd]??'').trim();const tip=jt>=0?String(r[jt]??'').trim():'GD';
+      const fl=((tip&&tip!=='GD')||ex.has(d)?1:0)|(/EPSON/i.test(d)?2:0); if(fl&1)cx++; R[k]=fl?[norm(r[js]),fl]:[norm(r[js])]; c++;}
+    if(!c) out.push(['no',`El repartiment «${f.name}» no té cap màquina.`]);
+    else{const old=Object.keys(N.rep).length; N.rep=R; N.repFile=f.name;
+      const sers=new Set(Object.values(R).map(v=>v[0]).filter(Boolean)); for(const s of Object.keys(N.mps)) if(!sers.has(s)) delete N.mps[s];
+      sum.push(`Repartiment «${esc(f.name)}»: ${n(c)} màquines (abans ${n(old)}), ${n(cx)} de models no monitoritzables.`);
+      if(c<old*0.8) out.push(['warn',`El repartiment nou té força menys màquines que l'anterior (${n(c)} davant de ${n(old)}). Comprova que l'export sigui complet.`]);
+      if(!mps.length) out.push(['warn','Has canviat el repartiment sense export de MPS: les màquines noves sortiran com a no monitoritzades fins que importis un export de MPS.']);}
+  }
+  const sers=new Set(Object.values(N.rep).map(v=>v[0]).filter(Boolean));
+  for(const {t,f} of mps){const js=t.h.indexOf('Número de Serie'),ju=t.h.indexOf('Fecha de última actualización del dispositivo'),jb=t.h.indexOf('Marca'),jm=t.h.indexOf('Modelo');
+    let tot=0,hit=0,ref=0;
+    for(let i=t.i+1;i<t.a.length;i++){const r=t.a[i];if(!r)continue;const s=norm(r[js]);if(!s)continue;tot++;const ms=toMs(r[ju]);if(ms&&ms>ref)ref=ms;if(!sers.has(s))continue;hit++;
+      const min=ms==null?null:Math.round((ms-EP)/60000); const ep=/EPSON/i.test((jb>=0?String(r[jb]??''):'')+' '+(jm>=0?String(r[jm]??''):''));
+      const o=N.mps[s]; if(!o||o[0]==null||(min!=null&&min>=o[0])) N.mps[s]=ep?[min,1]:[min];}
+    if(!tot){out.push(['no',`L'export «${f.name}» no té cap màquina.`]);continue;}
+    const prev=Date.parse(N.date+'Z'); N.date=new Date(Math.max(ref,prev)).toISOString().slice(0,16); N.mpsFile=f.name;
+    sum.push(`Export MPS «${esc(f.name)}»: ${n(tot)} màquines, ${n(hit)} del nostre repartiment. Report més recent: ${ref?fmt(ref):'sense data'}.`);
+    if(ref&&ref<prev) out.push(['warn',`Aquest export de MPS és més antic que les dades publicades (${fmt(ref)} davant de ${fmt(prev)}). Només s'aprofitaran els reports més nous.`]);
+    const before=Object.keys(CUR.mps).length; if(hit<before*0.8) out.push(['warn',`L'export només té ${n(hit)} màquines del repartiment, i les dades publicades en tenen ${n(before)}. Pot ser que l'export estigui filtrat o incomplet.`]);
+  }
+  if(!sum.length){NEW=null;show(out);sync();return;}
+  N.updated=new Date().toISOString().slice(0,10);
+  const REF=Date.parse(N.date+'Z'); let ok=0,old=0,no=0;
+  for(const [k,v] of Object.entries(N.rep)){ if(!v[0]||((v[1]||0)&1)&&!N.mps[v[0]])continue; const m=N.mps[v[0]]; if(m&&m[0]!=null){(REF-(EP+m[0]*60000))/86400000>7?old++:ok++;} else no++; }
+  sum.push(`Resultat: ${n(ok)} monitoritzades, ${n(old)} sense reportar fa més de 7 dies, ${n(no)} no monitoritzades.`);
+  NEW=N; show([['ok','<b>Llest per publicar.</b><ul class="sum">'+sum.map(s=>'<li>'+s+'</li>').join('')+'</ul>'],...out],true); sync();
+}
+function show(list,html){$('res').innerHTML=list.map(([k,t])=>`<div class="msg ${k}">${html&&k==='ok'?t:esc(t)}</div>`).join('');}
+function sync(){$('pub').disabled=!NEW;$('dl').disabled=!NEW;$('pmsg').innerHTML='';}
+const json=()=>JSON.stringify(NEW);
+
+$('file').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)handle(f);};
+const dz=$('drop');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('on');}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('on');}));
+dz.addEventListener('drop',e=>{const f=[...e.dataTransfer.files];if(f.length)handle(f);});
+dz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();}});
+
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json()],{type:'application/json'}));a.download='data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
+
+function b64(str){const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s);}
+$('pub').onclick=async()=>{
+  const tok=$('tok').value.trim(); const p=$('pmsg');
+  if(!tok){p.innerHTML='<div class="msg no">Enganxa la clau de GitHub per poder publicar (o fes servir «Descarregar data.json»).</div>';$('tok').focus();return;}
+  $('pub').disabled=true; p.innerHTML='<div class="msg">Publicant…</div>';
+  const H={'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  const api=`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`;
+  try{
+    const g=await fetch(api+'?ref='+BR,{headers:H,cache:'no-store'});
+    if(g.status===401) throw new Error('La clau de GitHub no és vàlida o ha caducat.');
+    if(g.status===403||g.status===404) throw new Error('La clau no té permís per escriure al repositori monitoritzacio-mps.');
+    const sha=g.ok?(await g.json()).sha:undefined;
+    const r=await fetch(api,{method:'PUT',headers:H,body:JSON.stringify({message:`Dades MPS del ${fmt(Date.parse(NEW.date+'Z'))}`,content:b64(json()),branch:BR,sha})});
+    if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(r.status===409?'Algú altre ha publicat alhora. Recarrega la pàgina i torna-ho a provar.':'GitHub ha retornat un error: '+(e.message||r.status));}
+    store.set('ghToken',tok); CUR=NEW; NEW=null; paint(CUR); sync();
+    $('res').innerHTML=''; p.innerHTML='<div class="msg ok"><b>Publicat.</b> Els tècnics veuran les dades noves d\'aquí a un o dos minuts, quan GitHub acabi d\'actualitzar la web.</div>';
+  }catch(e){p.innerHTML=`<div class="msg no">${esc(e.message||e)}</div>`;$('pub').disabled=false;}
+};
+}
+</script>
+</body>
+</html>
