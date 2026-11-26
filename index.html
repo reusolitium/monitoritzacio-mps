@@ -69,6 +69,13 @@ button{font:inherit;cursor:pointer}
 .admin .msg{margin-top:10px;color:var(--ink)}
 .off{margin-top:10px;background:var(--nabg);color:var(--ink);border-radius:14px;padding:10px 14px;font-size:16px}
 .load{color:var(--ink2);font-size:18px;margin:14px 4px}
+.inst{margin-top:14px;background:var(--card);border:2px solid #2f7de1;border-radius:18px;padding:16px 18px}
+.inst b{display:block;font-size:20px}
+.inst p{margin:6px 0 0;font-size:17px;color:var(--ink2)}
+.inst .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.inst button{border-radius:12px;padding:12px 18px;font-size:18px;font-weight:700;min-height:52px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.inst button.y{background:#2f7de1;border-color:#2f7de1;color:#fff}
+.share{display:inline-block;vertical-align:-3px;width:20px;height:22px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){.res>*{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
 @media (max-width:420px){.status .w{font-size:28px}.status .ic{font-size:46px;width:50px}input{font-size:22px}}
@@ -87,6 +94,11 @@ button{font:inherit;cursor:pointer}
   <p class="off" id="off" hidden>Sense connexió: es mostren les últimes dades descarregades.</p>
   <p class="hint" id="hint">Escriu el número de sèrie o l'ID (contracte) de la màquina.</p>
   <div class="res" id="res" aria-live="polite"></div>
+  <div class="inst" id="inst" hidden>
+    <b>Instal·la l'aplicació al mòbil</b>
+    <p id="instTxt">Tindràs la icona a la pantalla d'inici i funcionarà encara que no hi hagi cobertura.</p>
+    <div class="row"><button class="y" id="instGo" hidden>Instal·lar</button><button id="instNo">Ara no</button></div>
+  </div>
   <div class="recent" id="recent" hidden><h2>Últimes cerques</h2><div class="chips" id="chips"></div></div>
 </main>
 <script>
@@ -149,6 +161,19 @@ fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status
   $('info').textContent=`Dades MPS del ${fmt(REF)}`; if($('q').value) run();
 }).catch(()=>{$('info').textContent='No s\'han pogut carregar les dades'; $('res').innerHTML='<div class="status st-na"><div class="ic">!</div><div><div class="w">Sense dades</div><div class="s">Obre l\'aplicació amb connexió almenys una vegada.</div></div></div>';});
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ---------- botó d'instal·lar ---------- */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const snoozed=()=>{try{return Date.now()<+(localStorage.getItem('instNo')||0)}catch(_){return false}};
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let deferred=null;
+$('instNo').onclick=()=>{try{localStorage.setItem('instNo',Date.now()+7*86400000)}catch(_){} $('inst').hidden=true;};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(standalone||snoozed())return;$('instGo').hidden=false;$('inst').hidden=false;});
+$('instGo').onclick=async()=>{if(!deferred)return;deferred.prompt();const r=await deferred.userChoice.catch(()=>null);deferred=null;if(r&&r.outcome==='accepted')$('inst').hidden=true;};
+addEventListener('appinstalled',()=>{$('inst').hidden=true;});
+if(ios&&!standalone&&!snoozed()){
+  $('instTxt').innerHTML='Prem el botó de compartir <svg class="share" viewBox="0 0 20 22" aria-label="compartir"><path d="M10 1v13M5.5 5.5 10 1l4.5 4.5M3 9H1.8v11.2h16.4V9H17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> i després <b style="display:inline;font-size:inherit">«Afegeix a la pantalla d\'inici»</b>.';
+  $('inst').hidden=false;
+}
 }
 </script>
 </body>
