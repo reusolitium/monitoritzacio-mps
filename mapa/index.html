@@ -161,9 +161,9 @@ function renderPark(keep){
     $('pks').innerHTML='<span>'+tot+' màquines</span><span>'+per.length+' CP</span>'+TYN.map((t,i)=>ty[i]?'<span>'+t+' '+ty[i]+'</span>':'').join('');
     const v=nz($('pkq').value);const by=new Map();
     per.filter(x=>!v||nz(x.cp+' '+x.pob).includes(v)).forEach(x=>{if(!by.has(x.pob))by.set(x.pob,[]);by.get(x.pob).push(x)});
-    const P=[...by.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ca'));
-    $('pkl').innerHTML=P.length?P.map(([pob,L])=>'<div class="pob"><div class="pobh"><span>'+esc(pob)+'</span><small>'+L.reduce((a,b)=>a+b.n,0)+' màq.</small></div>'
-      +L.sort((a,b)=>a.cp<b.cp?-1:1).map(x=>'<button type="button" data-pcp="'+x.cp+'"><b>'+x.cp+'</b><span>'+x.cl+' client'+(x.cl===1?'':'s')+'</span><i>'+x.n+'</i></button>').join('')+'</div>').join(''):'<div class="pemp">Cap població coincideix amb la cerca.</div>';
+    const P=[...by.entries()].map(([p,L])=>[p,L,L.reduce((a,b)=>a+b.n,0)]).sort((a,b)=>b[2]-a[2]||a[0].localeCompare(b[0],'ca'));   // poblacions amb més màquines primer
+    $('pkl').innerHTML=P.length?P.map(([pob,L,tn])=>'<div class="pob"><div class="pobh"><span>'+esc(pob)+'</span><small>'+tn+' màq.</small></div>'
+      +L.sort((a,b)=>b.n-a.n||(a.cp<b.cp?-1:1)).map(x=>'<button type="button" data-pcp="'+x.cp+'"><b>'+x.cp+'</b><span>'+x.cl+' client'+(x.cl===1?'':'s')+'</span><i>'+x.n+'</i></button>').join('')+'</div>').join(''):'<div class="pemp">Cap població coincideix amb la cerca.</div>';
   }).catch(()=>{$('pkl').innerHTML='<div class="pemp">No s\'ha pogut carregar el parc. Comprova la connexió.</div>'});
 }
 $('pkl').addEventListener('click',e=>{const b=e.target.closest('[data-pcp]');if(b)parkDetail(b.dataset.pcp)});

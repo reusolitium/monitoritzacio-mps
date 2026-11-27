@@ -1,5 +1,5 @@
 // Xarxa primer (dades sempre al dia); sense connexió, l'última còpia desada. Les teselles del mapa es desen a part (fins a 1500).
-const C='mapa-tec-v4',T='mapa-tec-tiles';
+const C='mapa-tec-v5',T='mapa-tec-tiles';
 const SHELL=['./','index.html','leaflet.js','leaflet.css','data.json','maq.json','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==T).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
