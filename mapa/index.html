@@ -44,6 +44,11 @@
 #tpq{margin:0 14px 8px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:17px;outline:0}
 #tpl{flex:1;overflow:auto;padding:0 6px calc(env(safe-area-inset-bottom) + 10px)}#tpl button{display:flex;width:100%;align-items:center;gap:12px;border:0;background:none;padding:14px 12px;border-bottom:1px solid var(--line);font:inherit;font-size:17px;text-align:left}#tpl button small{margin-left:auto;color:var(--mut);font-size:13px}#tpl .all{font-weight:600;color:var(--acc)}
 .dot.big{width:16px;height:16px}
+#mqb{margin-top:12px;width:100%;border:0;border-radius:12px;background:var(--acc);color:#fff;font:inherit;font-weight:600;font-size:16px;padding:13px}
+#mq .seg{display:flex;gap:6px;margin:12px 0 4px}#mq .seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px;font:inherit;font-size:14px}#mq .seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#mq .cl{margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}#mq .clh{display:flex;justify-content:space-between;background:#f1f5f9;padding:9px 12px;font-weight:700}#mq .clh small{color:var(--mut);font-weight:600}
+#mq .ml{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid var(--line);font-size:15px}#mq .ml .q{min-width:34px;font-weight:700;color:var(--acc)}#mq .ml small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+#mq .note{color:var(--mut);font-size:13px;margin-top:10px}
 #sheet .cpl button{display:flex;width:100%;gap:10px;border:0;background:none;padding:11px 0;border-top:1px solid var(--line);font:inherit;text-align:left}#sheet .cpl b{min-width:56px}#sheet .cpl small{color:var(--mut)}
 </style></head><body>
 <div id="map"></div>
@@ -73,10 +78,30 @@ function show(o,fly){
   if(SEL)MK[SEL].setStyle({weight:1.5,color:'#fff'});SEL=o[0];MK[o[0]].setStyle({weight:4,color:'#0f172a'}).bringToFront();
   $('shc').innerHTML='<h2>'+esc(o[0])+'</h2><div class="pl">'+esc(o[1])+(o[6].length?' · '+esc(o[6].join(', ')):'')+'</div>'
    +o[5].map(([k,ts])=>'<div class="row"><div class="k">'+esc(LBL[k]||k)+'</div><div class="v">'+ts.map(t=>'<span><i class="dot" style="background:'+col(t)+'"></i>'+esc(t)+'</span>').join('')+'</div></div>').join('');
+  $('shc').insertAdjacentHTML('beforeend','<button id="mqb" type="button">Veure les màquines d\'aquest CP</button><div id="mq"></div>');$('mqb').onclick=()=>showMaq(o[0]);
   $('sheet').classList.remove('tl');$('sheet').classList.add('on');
   if(fly)map.flyTo([o[2],o[3]],Math.max(map.getZoom(),13),{duration:.6});
 }
 $('shx').onclick=()=>{if(SEL)MK[SEL].setStyle({weight:1.5,color:'#fff'});SEL=null;if(TSEL&&!$('shc').querySelector('.cpl')){techSheet();return}$('sheet').classList.remove('on')};
+// ---- Màquines d'un CP (model i codi de client), carregades només quan es demanen ----
+let MQ=null,MQP=null,MQF='';
+const TYN=['GD','GF','PP','3D'];
+function loadMaq(){if(MQ)return Promise.resolve(MQ);if(!MQP)MQP=fetch('maq.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>MQ=j);return MQP}
+function showMaq(cp){
+  const box=$('mq');$('mqb').style.display='none';box.innerHTML='<div class="note">Carregant les màquines…</div>';
+  loadMaq().then(J=>{const L=J.m[cp]||[];MQF=MQF&&TSEL?MQF:(TSEL?'t':'');
+    const draw=()=>{const ti=J.t.indexOf(TSEL);const F=MQF==='t'&&ti>=0?L.filter(x=>x[3]===ti):L;
+      const by=new Map();F.forEach(x=>{const k=x[1];if(!by.has(k))by.set(k,new Map());const g=by.get(k),kk=x[0]+'|'+x[2]+'|'+x[3];g.set(kk,(g.get(kk)||0)+1)});
+      const cl=[...by.entries()].map(([k,g])=>[k,g,[...g.values()].reduce((a,b)=>a+b,0)]).sort((a,b)=>b[2]-a[2]);
+      box.innerHTML=(TSEL&&ti>=0?'<div class="seg"><button data-f="t" class="'+(MQF==='t'?'on':'')+'">Només '+esc(TSEL)+'</button><button data-f="" class="'+(MQF===''?'on':'')+'">Totes</button></div>':'')
+       +'<div class="note">'+F.length+' màquines · '+cl.length+' client'+(cl.length===1?'':'s')+'</div>'
+       +cl.map(([k,g,n])=>'<div class="cl"><div class="clh"><span>'+esc(J.c[k]||'Sense codi de client')+'</span><small>'+n+' màq.</small></div>'
+         +[...g.entries()].sort((a,b)=>b[1]-a[1]).map(([kk,q])=>{const [d,ty,t]=kk.split('|').map(Number);const tn=t>=0?J.t[t]:'Sense tècnic';
+           return'<div class="ml"><span class="q">×'+q+'</span><span>'+esc(J.d[d]||'Model desconegut')+'<small>'+TYN[ty]+' · <i class="dot" style="display:inline-block;width:9px;height:9px;background:'+col(tn)+'"></i> '+esc(tn)+'</small></span></div>'}).join('')+'</div>').join('');
+      box.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{MQF=b.dataset.f;draw()})};
+    draw();
+  }).catch(()=>{box.innerHTML='<div class="note">No s\'han pogut carregar les màquines. Comprova la connexió.</div>';$('mqb').style.display='block'});
+}
 // ---- Tècnic: mostra només els CP on hi té màquines ----
 const TCP={};CP.forEach(o=>o[5].forEach(([k,ts])=>ts.forEach(t=>{(TCP[t]=TCP[t]||new Map()).set(o[0],o)})));
 const TECHS=Object.keys(TCP).sort((a,b)=>a.localeCompare(b,'ca'));let TSEL='';
