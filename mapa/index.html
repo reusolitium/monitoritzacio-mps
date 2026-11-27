@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ca"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#25698a">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tècnics">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Tècnics per codi postal</title>
+<link rel="stylesheet" href="leaflet.css">
+<style>
+:root{--ink:#0e2a47;--mut:#5b6b7a;--line:#e2e8f0;--acc:#25698a}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:16px system-ui,-apple-system,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+#map{position:fixed;inset:0;background:#e5e7eb}
+#top{position:fixed;left:0;right:0;top:0;z-index:1000;padding:calc(env(safe-area-inset-top) + 10px) 10px 0}
+#sb{display:flex;align-items:center;background:#fff;border-radius:14px;box-shadow:0 4px 18px rgba(15,23,42,.18);padding:0 6px 0 14px}
+#q{flex:1;border:0;outline:0;font-size:17px;padding:14px 0;background:transparent;min-width:0}
+#clr{border:0;background:none;font-size:22px;color:var(--mut);padding:6px 10px;display:none}
+#sug{margin-top:6px;background:#fff;border-radius:14px;box-shadow:0 4px 18px rgba(15,23,42,.18);max-height:55vh;overflow:auto;display:none}
+#sug button{display:flex;width:100%;text-align:left;border:0;background:none;padding:12px 14px;border-bottom:1px solid var(--line);font:inherit;gap:10px;align-items:center}
+#sug button:last-child{border-bottom:0}#sug b{min-width:52px}#sug small{color:var(--mut)}
+#sug .emp{padding:14px;color:var(--mut)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.25)}
+#loc{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:999;width:52px;height:52px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 14px rgba(15,23,42,.25);font-size:22px}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:1001;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(15,23,42,.2);padding:10px 18px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(110%);transition:transform .22s ease;max-height:70vh;overflow:auto}
+#sheet.on{transform:none}
+#sheet .grab{width:42px;height:5px;border-radius:3px;background:#cbd5e1;margin:0 auto 10px}
+#sheet h2{margin:0;font-size:24px;color:var(--acc)}#sheet .pl{color:var(--mut);margin:2px 0 12px;font-size:15px}
+#sheet .row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+#sheet .k{width:118px;flex:none;color:var(--mut);font-size:14px;padding-top:2px}
+#sheet .v{flex:1;font-weight:600;font-size:17px;line-height:1.5}
+#sheet .v span{display:flex;align-items:center;gap:8px}
+#sheet .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:26px;color:var(--mut);padding:6px 10px}
+#foot{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:998;font-size:11px;color:#334155;background:rgba(255,255,255,.85);padding:3px 8px;border-radius:8px}
+.leaflet-control-attribution{font-size:9px}
+.leaflet-control-zoom{display:none}
+</style></head><body>
+<div id="map"></div>
+<div id="top"><div id="sb"><span aria-hidden="true">🔎</span>&nbsp;<input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Codi postal o població"><button id="clr" aria-label="Esborrar">×</button></div><div id="sug"></div></div>
+<button id="loc" aria-label="On sóc">📍</button>
+<div id="sheet" role="dialog" aria-modal="false"><div class="grab"></div><button class="x" id="shx" aria-label="Tancar">×</button><div id="shc"></div></div>
+<div id="foot">Carregant…</div>
+<script src="leaflet.js"></script>
+<script>
+(function(){
+let CP=[],COL={};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nz=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const col=t=>COL[t]||'#64748b';
+const LBL={'GD':'Màquines GD','GF':'Gran format (GF)','PP':'Producció (PP)','3D':'Impressores 3D','Columbus':'Columbus','Columbus · GF':'Columbus · GF','Columbus · PP':'Columbus · PP','GISS':'GISS','CTTI':'CTTI'};
+fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(D=>{CP=D.cp;COL=D.col;$('foot').textContent='Repartiment del '+D.dt;init()}).catch(()=>{$('foot').textContent='No s\'han pogut carregar les dades. Comprova la connexió.'});
+function init(){
+const map=L.map('map',{zoomControl:false,attributionControl:true,preferCanvas:true}).setView([41.7,1.9],8);
+let tl=L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_4bmb_1_7be81381ddd4df11f7850d4a',{maxZoom:18,attribution:'© OpenStreetMap © CARTO'}).addTo(map),te=0;
+  tl.on('tileerror',()=>{if(++te===4){map.removeLayer(tl);L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'© Esri'}).addTo(map)}});   // si CARTO falla, plànol d'Esri
+const rend=L.canvas({padding:.5});const MK={};let SEL=null;
+CP.forEach(o=>{const m=L.circleMarker([o[2],o[3]],{renderer:rend,radius:7,weight:1.5,color:'#fff',fillColor:col(o[4]),fillOpacity:.95});m.on('click',()=>show(o,false));m.addTo(map);MK[o[0]]=m});
+const fitR=()=>{const r=map.getZoom();const rr=r<9?5:r<11?7:r<13?9:11;CP.forEach(o=>MK[o[0]].setRadius(rr))};map.on('zoomend',fitR);fitR();
+function show(o,fly){
+  if(SEL)MK[SEL].setStyle({weight:1.5,color:'#fff'});SEL=o[0];MK[o[0]].setStyle({weight:4,color:'#0f172a'}).bringToFront();
+  $('shc').innerHTML='<h2>'+esc(o[0])+'</h2><div class="pl">'+esc(o[1])+(o[6].length?' · '+esc(o[6].join(', ')):'')+'</div>'
+   +o[5].map(([k,ts])=>'<div class="row"><div class="k">'+esc(LBL[k]||k)+'</div><div class="v">'+ts.map(t=>'<span><i class="dot" style="background:'+col(t)+'"></i>'+esc(t)+'</span>').join('')+'</div></div>').join('');
+  $('sheet').classList.add('on');
+  if(fly)map.flyTo([o[2],o[3]],Math.max(map.getZoom(),13),{duration:.6});
+}
+$('shx').onclick=()=>{$('sheet').classList.remove('on');if(SEL)MK[SEL].setStyle({weight:1.5,color:'#fff'});SEL=null};
+const IDX=CP.map(o=>({o,k:nz(o[0]+' '+o[1]+' '+o[6].join(' '))}));
+const q=$('q'),sug=$('sug');
+function search(){
+  const v=nz(q.value);$('clr').style.display=q.value?'block':'none';
+  if(!v){sug.style.display='none';return}
+  const words=v.split(' ');
+  let r=IDX.filter(x=>words.every(w=>x.k.includes(w)));
+  r.sort((a,b)=>(a.o[0].startsWith(v)?0:1)-(b.o[0].startsWith(v)?0:1)||(nz(a.o[1]).startsWith(v)?0:1)-(nz(b.o[1]).startsWith(v)?0:1)||(a.o[0]<b.o[0]?-1:1));
+  r=r.slice(0,30);
+  sug.innerHTML=r.length?r.map((x,i)=>'<button data-i="'+CP.indexOf(x.o)+'"><i class="dot" style="background:'+col(x.o[4])+'"></i><b>'+esc(x.o[0])+'</b><span>'+esc(x.o[1])+'<br><small>'+esc(x.o[4])+'</small></span></button>').join(''):'<div class="emp">Cap codi postal amb màquines coincideix amb «'+esc(q.value)+'».</div>';
+  sug.style.display='block';
+}
+q.addEventListener('input',search);q.addEventListener('focus',search);
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=sug.querySelector('button');if(b)b.click()}});
+sug.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const o=CP[+b.dataset.i];sug.style.display='none';q.blur();q.value=o[0]+' · '+o[1];$('clr').style.display='block';show(o,true)});
+$('clr').onclick=()=>{q.value='';search();q.focus()};
+map.on('click',()=>{sug.style.display='none';q.blur()});
+$('loc').onclick=()=>{
+  if(!navigator.geolocation){alert('Aquest dispositiu no permet saber la ubicació.');return}
+  navigator.geolocation.getCurrentPosition(p=>{
+    const la=p.coords.latitude,ln=p.coords.longitude;let best=null,bd=1e9;
+    CP.forEach(o=>{const d=(o[2]-la)**2+((o[3]-ln)*Math.cos(la*Math.PI/180))**2;if(d<bd){bd=d;best=o}});
+    L.circleMarker([la,ln],{radius:8,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).addTo(map);
+    if(best)show(best,true);
+  },()=>alert('No s\'ha pogut obtenir la ubicació. Revisa els permisos de localització del navegador.'),{enableHighAccuracy:true,timeout:10000});
+};
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script></body></html>
