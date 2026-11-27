@@ -26,7 +26,7 @@
 .dot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.25)}
 #loc{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:999;width:52px;height:52px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 14px rgba(15,23,42,.25);font-size:22px}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:1001;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(15,23,42,.2);padding:10px 18px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(110%);transition:transform .22s ease;max-height:70vh;overflow:auto}
-#sheet.on{transform:none}
+#sheet.on{transform:none}#sheet.tl{max-height:42vh}
 #sheet .grab{width:42px;height:5px;border-radius:3px;background:#cbd5e1;margin:0 auto 10px}
 #sheet h2{margin:0;font-size:24px;color:var(--acc)}#sheet .pl{color:var(--mut);margin:2px 0 12px;font-size:15px}
 #sheet .row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
@@ -37,9 +37,18 @@
 #foot{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:998;font-size:11px;color:#334155;background:rgba(255,255,255,.85);padding:3px 8px;border-radius:8px}
 .leaflet-control-attribution{font-size:9px}
 .leaflet-control-zoom{display:none}
+#tpill{margin-top:8px;display:inline-flex;align-items:center;gap:8px;border:0;background:#fff;border-radius:999px;padding:10px 16px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);box-shadow:0 4px 14px rgba(15,23,42,.18)}
+#tpill.on{background:var(--acc);color:#fff}#tpill .x{margin-left:4px;font-size:18px;opacity:.85}
+#tp{position:fixed;inset:0;z-index:1100;background:#fff;display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}#tp.on{display:flex}
+#tph{display:flex;align-items:center;gap:8px;padding:12px 12px 8px}#tph h3{flex:1;margin:0 0 0 6px;font-size:20px}#tph button{border:0;background:none;font-size:28px;color:var(--mut);padding:4px 10px}
+#tpq{margin:0 14px 8px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:17px;outline:0}
+#tpl{flex:1;overflow:auto;padding:0 6px calc(env(safe-area-inset-bottom) + 10px)}#tpl button{display:flex;width:100%;align-items:center;gap:12px;border:0;background:none;padding:14px 12px;border-bottom:1px solid var(--line);font:inherit;font-size:17px;text-align:left}#tpl button small{margin-left:auto;color:var(--mut);font-size:13px}#tpl .all{font-weight:600;color:var(--acc)}
+.dot.big{width:16px;height:16px}
+#sheet .cpl button{display:flex;width:100%;gap:10px;border:0;background:none;padding:11px 0;border-top:1px solid var(--line);font:inherit;text-align:left}#sheet .cpl b{min-width:56px}#sheet .cpl small{color:var(--mut)}
 </style></head><body>
 <div id="map"></div>
-<div id="top"><div id="sb"><span aria-hidden="true">🔎</span>&nbsp;<input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Codi postal o població"><button id="clr" aria-label="Esborrar">×</button></div><div id="sug"></div></div>
+<div id="top"><div id="sb"><span aria-hidden="true">🔎</span>&nbsp;<input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Codi postal o població"><button id="clr" aria-label="Esborrar">×</button></div><div id="sug"></div><button id="tpill" type="button">👤 <span id="tpn">Tria un tècnic</span></button></div>
+<div id="tp" role="dialog" aria-modal="true"><div id="tph"><h3>Tria un tècnic</h3><button id="tpx" aria-label="Tancar">×</button></div><input id="tpq" type="text" placeholder="Cerca pel nom…" autocomplete="off"><div id="tpl"></div></div>
 <button id="loc" aria-label="On sóc">📍</button>
 <div id="sheet" role="dialog" aria-modal="false"><div class="grab"></div><button class="x" id="shx" aria-label="Tancar">×</button><div id="shc"></div></div>
 <div id="foot">Carregant…</div>
@@ -64,10 +73,31 @@ function show(o,fly){
   if(SEL)MK[SEL].setStyle({weight:1.5,color:'#fff'});SEL=o[0];MK[o[0]].setStyle({weight:4,color:'#0f172a'}).bringToFront();
   $('shc').innerHTML='<h2>'+esc(o[0])+'</h2><div class="pl">'+esc(o[1])+(o[6].length?' · '+esc(o[6].join(', ')):'')+'</div>'
    +o[5].map(([k,ts])=>'<div class="row"><div class="k">'+esc(LBL[k]||k)+'</div><div class="v">'+ts.map(t=>'<span><i class="dot" style="background:'+col(t)+'"></i>'+esc(t)+'</span>').join('')+'</div></div>').join('');
-  $('sheet').classList.add('on');
+  $('sheet').classList.remove('tl');$('sheet').classList.add('on');
   if(fly)map.flyTo([o[2],o[3]],Math.max(map.getZoom(),13),{duration:.6});
 }
-$('shx').onclick=()=>{$('sheet').classList.remove('on');if(SEL)MK[SEL].setStyle({weight:1.5,color:'#fff'});SEL=null};
+$('shx').onclick=()=>{if(SEL)MK[SEL].setStyle({weight:1.5,color:'#fff'});SEL=null;if(TSEL&&!$('shc').querySelector('.cpl')){techSheet();return}$('sheet').classList.remove('on')};
+// ---- Tècnic: mostra només els CP on hi té màquines ----
+const TCP={};CP.forEach(o=>o[5].forEach(([k,ts])=>ts.forEach(t=>{(TCP[t]=TCP[t]||new Map()).set(o[0],o)})));
+const TECHS=Object.keys(TCP).sort((a,b)=>a.localeCompare(b,'ca'));let TSEL='';
+function paint(){CP.forEach(o=>{const m=MK[o[0]];if(!TSEL){m.setStyle({fillColor:col(o[4]),fillOpacity:.95,opacity:1});return}
+  const on=TCP[TSEL].has(o[0]);m.setStyle(on?{fillColor:col(TSEL),fillOpacity:1,opacity:1}:{fillColor:'#94a3b8',fillOpacity:.25,opacity:.3});if(on)m.bringToFront()})}
+function techSheet(){const L2=[...TCP[TSEL].values()].sort((a,b)=>a[0]<b[0]?-1:1);
+  $('shc').innerHTML='<h2><i class="dot big" style="background:'+col(TSEL)+';display:inline-block;margin-right:8px"></i>'+esc(TSEL)+'</h2><div class="pl">'+L2.length+' codis postals · toca\'n un per veure\'n el detall</div><div class="cpl">'
+   +L2.map(o=>{const ks=o[5].filter(([k,ts])=>ts.includes(TSEL)).map(([k])=>k);return'<button data-cp="'+o[0]+'"><b>'+esc(o[0])+'</b><span>'+esc(o[1])+'<br><small>'+esc(ks.map(k=>LBL[k]||k).join(' · '))+'</small></span></button>'}).join('')+'</div>';
+  $('sheet').classList.add('on','tl');$('sheet').scrollTop=0}
+$('shc').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;const o=CP.find(x=>x[0]===b.dataset.cp);if(o)show(o,true)});
+function pickTech(t){TSEL=t;try{localStorage.setItem('mapaTecSel',t)}catch(e){}
+  $('tp').classList.remove('on');$('tpill').classList.toggle('on',!!t);
+  $('tpn').innerHTML=t?esc(t)+' <span class="x" aria-label="Treure">×</span>':'Tria un tècnic';paint();
+  if(t){const b=L.latLngBounds([...TCP[t].values()].map(o=>[o[2],o[3]]));map.fitBounds(b,{padding:[40,40],maxZoom:13});techSheet()}
+  else{$('sheet').classList.remove('on')}}
+function tpList(){const v=nz($('tpq').value);
+  $('tpl').innerHTML=(v?'':'<button class="all" data-t="">Tots els tècnics</button>')+TECHS.filter(t=>!v||nz(t).includes(v)).map(t=>'<button data-t="'+esc(t)+'"><i class="dot big" style="background:'+col(t)+'"></i>'+esc(t)+'<small>'+TCP[t].size+' CP</small></button>').join('')}
+$('tpill').onclick=e=>{if(TSEL&&e.target.classList.contains('x')){pickTech('');return}$('tpq').value='';tpList();$('tp').classList.add('on')};
+$('tpx').onclick=()=>$('tp').classList.remove('on');$('tpq').addEventListener('input',tpList);
+$('tpl').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)pickTech(b.dataset.t)});
+try{const t=localStorage.getItem('mapaTecSel');if(t&&TCP[t])pickTech(t)}catch(e){}
 const IDX=CP.map(o=>({o,k:nz(o[0]+' '+o[1]+' '+o[6].join(' '))}));
 const q=$('q'),sug=$('sug');
 function search(){
