@@ -113,6 +113,14 @@ svg.s{width:17px;height:17px}
 #tpq{flex:1;border:0;outline:0;background:none;padding:10px 0;font-size:16px}
 #tpl{flex:1;overflow:auto;margin:0 16px calc(env(safe-area-inset-bottom) + 12px);background:var(--card);border-radius:14px;align-self:stretch}
 #tpl button{display:flex;width:100%;align-items:center;gap:12px;padding:13px 16px;border-top:.5px solid var(--sep);font-size:16px;text-align:left}#tpl button:first-child{border-top:0}#tpl button small{margin-left:auto;color:var(--mut);font-size:14px}#tpl .all{font-weight:600;color:var(--blue)}
+#auth .inst{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;padding:13px;border-radius:14px;background:var(--card);color:var(--blue);font-weight:600;font-size:16px}
+#ihelp{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+.ibox{position:relative;width:100%;max-width:520px;background:var(--bg);border-radius:16px 16px 0 0;padding:8px 18px calc(env(safe-area-inset-bottom) + 22px)}
+.ibox .grab{width:36px;height:5px;border-radius:3px;background:#c7c7cc;margin:0 auto 8px}
+.ibox h3{margin:0;text-align:center;font-size:20px;font-weight:700}.isub{text-align:center;color:var(--mut);margin:4px 0 16px;font-size:15px}
+.stp{display:flex;align-items:center;gap:14px;background:var(--card);padding:13px 16px;border-top:.5px solid var(--sep);font-size:16px}.stp:first-child{border-radius:14px 14px 0 0;border-top:0}.stp:last-child{border-radius:0 0 14px 14px}
+.stp .n{width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.stp svg{color:var(--blue)}
 </style></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -133,6 +141,10 @@ svg.s{width:17px;height:17px}
  <symbol id="i-wait" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></symbol>
  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.2M12 17h.01"/></symbol>
  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/></symbol>
+ <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></symbol>
+ <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1.5"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
+ <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="18.5" r="1.2"/></symbol>
  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
 </svg>
 
@@ -146,8 +158,9 @@ svg.s{width:17px;height:17px}
    <label><span>Contrasenya</span><input id="lp" name="password" type="password" autocomplete="current-password" placeholder="Obligatòria" required></label>
   </div>
   <button class="go" type="submit">Entrar</button><div class="err" id="lerr"></div>
+  <button class="inst hide" type="button"><svg class="i s"><use href="#i-dl"/></svg>Instal·lar l'app al mòbil</button>
   <p class="note">Si has oblidat la contrasenya, demana al teu gestor que te la restableixi.</p>
-  <p class="ver">Versió 3.2 · 02/12</p>
+  <p class="ver">Versió 3.3 · 02/12</p>
  </form>
  <form id="fpw" class="hide" autocomplete="off">
   <img class="logo" src="logo-solitium.png" alt="Grupo Solitium">
@@ -202,6 +215,7 @@ svg.s{width:17px;height:17px}
   <div class="sh">&nbsp;</div>
   <div class="grp">
    <button class="row act" id="bref" type="button"><span class="ico b"><svg class="i"><use href="#i-ref"/></svg></span><span>Actualitzar les dades</span></button>
+   <button class="row act inst hide" type="button"><span class="ico g"><svg class="i"><use href="#i-dl"/></svg></span><span>Afegir a la pantalla d'inici</span></button>
    <button class="row act" id="bpw" type="button"><span class="ico k"><svg class="i"><use href="#i-key"/></svg></span><span>Canviar la contrasenya</span></button>
   </div>
   <div class="grp" style="margin-top:26px"><button class="row red" id="bout" type="button">Tancar la sessió</button></div>
@@ -211,6 +225,9 @@ svg.s{width:17px;height:17px}
 
 <nav id="nav" class="glass"><button data-p="map" class="on" type="button"><svg class="i"><use href="#i-map"/></svg>Mapa</button><button data-p="park" type="button"><svg class="i"><use href="#i-list"/></svg>El meu parc</button><button data-p="acc" type="button"><svg class="i"><use href="#i-person"/></svg>Compte</button></nav>
 <div id="toast"></div>
+<div id="ihelp" class="hide"><div class="ibox"><div class="grab"></div><button class="xbtn" id="ihx" aria-label="Tancar"><svg class="i s"><use href="#i-x"/></svg></button>
+ <img src="icon-192.png" alt="" style="width:64px;height:64px;border-radius:15px;display:block;margin:6px auto 10px;box-shadow:0 2px 10px rgba(0,0,0,.15)">
+ <h3>Afegeix l'app a la pantalla d'inici</h3><p class="isub">S'obrirà a pantalla completa, com qualsevol app.</p><div id="isteps"></div></div></div>
 <div id="ldg" class="hide glass"><span class="spin"></span><span id="ldgt">Carregant el parc…</span></div>
 
 <script src="leaflet.js"></script>
@@ -512,6 +529,24 @@ function setPage(p){PAGE=p;document.querySelectorAll('#nav button').forEach(b=>b
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>setPage(b.dataset.p));
 
 if(S&&S.codi){if(S.pw){showAuth(null);start()}else forcePw()}else showAuth('log');
+// ---------------- Instal·lar l'app ----------------
+let DEFER=null;const UA=navigator.userAgent;
+const isIOS=/iphone|ipad|ipod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStand=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isMobile=isIOS||/android/i.test(UA);
+function instUI(){const show=!isStand()&&(!!DEFER||isMobile);document.querySelectorAll('.inst').forEach(b=>b.classList.toggle('hide',!show))}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;instUI()});
+window.addEventListener('appinstalled',()=>{DEFER=null;instUI();toast('App instal·lada')});
+const IU=n=>'<svg class="i"><use href="#i-'+n+'"/></svg>';
+function instHelp(){let st;
+  if(isIOS){const saf=/safari/i.test(UA)&&!/crios|fxios|edgios/i.test(UA);
+    st=(saf?[]:[['Obre aquesta pàgina amb <b>Safari</b>','']]).concat([['Toca el botó <b>Compartir</b>',IU('share')],['Tria <b>Afegir a la pantalla d\'inici</b>',IU('plus')],['Toca <b>Afegir</b> a dalt a la dreta','']])}
+  else st=[['Toca el menú <b>⋮</b> del navegador',IU('dots')],['Tria <b>Instal·lar l\'aplicació</b> o <b>Afegir a la pantalla d\'inici</b>',IU('plus')],['Confirma amb <b>Instal·lar</b>','']];
+  $('isteps').innerHTML=st.map((x,i)=>'<div class="stp"><span class="n">'+(i+1)+'</span><span style="flex:1">'+x[0]+'</span>'+x[1]+'</div>').join('');$('ihelp').classList.remove('hide')}
+document.querySelectorAll('.inst').forEach(b=>b.onclick=async()=>{if(DEFER){DEFER.prompt();const r=await DEFER.userChoice.catch(()=>null);DEFER=null;instUI();if(r&&r.outcome==='accepted')toast('App instal·lada')}else instHelp()});
+$('ihx').onclick=()=>$('ihelp').classList.add('hide');$('ihelp').onclick=e=>{if(e.target.id==='ihelp')$('ihelp').classList.add('hide')};
+instUI();
+
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script></body></html>
