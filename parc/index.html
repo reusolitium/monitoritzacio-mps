@@ -160,7 +160,7 @@ svg.s{width:17px;height:17px}
   <button class="go" type="submit">Entrar</button><div class="err" id="lerr"></div>
   <button class="inst hide" type="button"><svg class="i s"><use href="#i-dl"/></svg>Instal·lar l'app al mòbil</button>
   <p class="note">Si has oblidat la contrasenya, demana al teu gestor que te la restableixi.</p>
-  <p class="ver">Versió 3.3 · 02/12</p>
+  <p class="ver">Versió 3.4 · 02/12</p>
  </form>
  <form id="fpw" class="hide" autocomplete="off">
   <img class="logo" src="logo-solitium.png" alt="Grupo Solitium">
@@ -534,13 +534,14 @@ let DEFER=null;const UA=navigator.userAgent;
 const isIOS=/iphone|ipad|ipod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isStand=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isMobile=isIOS||/android/i.test(UA);
-function instUI(){const show=!isStand()&&(!!DEFER||isMobile);document.querySelectorAll('.inst').forEach(b=>b.classList.toggle('hide',!show))}
+function instUI(){const st=isStand();document.querySelectorAll('.inst').forEach(b=>b.classList.toggle('hide',st||(b.closest('#auth')&&!DEFER&&!isMobile)))}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;instUI()});
 window.addEventListener('appinstalled',()=>{DEFER=null;instUI();toast('App instal·lada')});
 const IU=n=>'<svg class="i"><use href="#i-'+n+'"/></svg>';
 function instHelp(){let st;
   if(isIOS){const saf=/safari/i.test(UA)&&!/crios|fxios|edgios/i.test(UA);
     st=(saf?[]:[['Obre aquesta pàgina amb <b>Safari</b>','']]).concat([['Toca el botó <b>Compartir</b>',IU('share')],['Tria <b>Afegir a la pantalla d\'inici</b>',IU('plus')],['Toca <b>Afegir</b> a dalt a la dreta','']])}
+  else if(!isMobile)st=[['Fes clic a la icona <b>Instal·lar</b> de la barra d\'adreces (a la dreta), o al menú <b>⋮</b>',IU('dl')],['Tria <b>Instal·lar El meu parc</b>',IU('plus')],['Per tenir-la al mòbil, obre aquest mateix enllaç des del mòbil','']];
   else st=[['Toca el menú <b>⋮</b> del navegador',IU('dots')],['Tria <b>Instal·lar l\'aplicació</b> o <b>Afegir a la pantalla d\'inici</b>',IU('plus')],['Confirma amb <b>Instal·lar</b>','']];
   $('isteps').innerHTML=st.map((x,i)=>'<div class="stp"><span class="n">'+(i+1)+'</span><span style="flex:1">'+x[0]+'</span>'+x[1]+'</div>').join('');$('ihelp').classList.remove('hide')}
 document.querySelectorAll('.inst').forEach(b=>b.onclick=async()=>{if(DEFER){DEFER.prompt();const r=await DEFER.userChoice.catch(()=>null);DEFER=null;instUI();if(r&&r.outcome==='accepted')toast('App instal·lada')}else instHelp()});
