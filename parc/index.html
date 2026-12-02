@@ -69,6 +69,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:1080;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 10px rgba(15,23,42,.08);height:calc(env(safe-area-inset-bottom) + var(--nav))}
 #nav button{flex:1;border:0;background:none;font-size:13px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}#nav button b{font-size:20px;line-height:1}#nav button.on{color:var(--acc)}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translateX(-50%);z-index:2000;background:#0e2a47;color:#fff;border-radius:10px;padding:9px 14px;font-size:14px;display:none;max-width:90vw;text-align:center}
+#tpill{margin-top:8px;display:inline-flex;align-items:center;gap:8px;border:0;background:var(--acc);color:#fff;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:600;box-shadow:0 4px 14px rgba(15,23,42,.18)}
+#tp{position:fixed;inset:0;z-index:2500;background:#fff;display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}#tp.on{display:flex}
+#tph{display:flex;align-items:center;gap:8px;padding:12px 12px 8px}#tph h3{flex:1;margin:0 0 0 6px;font-size:20px}#tph button{border:0;background:none;font-size:28px;color:var(--mut);padding:4px 10px}
+#tpq{margin:0 14px 8px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:17px;outline:0}
+#tpl{flex:1;overflow:auto;padding:0 6px calc(env(safe-area-inset-bottom) + 10px)}#tpl button{display:flex;width:100%;align-items:center;gap:12px;border:0;background:none;padding:14px 12px;border-bottom:1px solid var(--line);font-size:17px;text-align:left}#tpl button small{margin-left:auto;color:var(--mut);font-size:13px}#tpl .all{font-weight:700;color:var(--acc)}
+#pkt{margin-top:10px;display:flex;align-items:center;gap:10px;border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:12px;padding:10px 12px;font-size:16px;font-weight:700;width:100%;text-align:left}#pkt small{margin-left:auto;font-weight:600;opacity:.85;font-size:13px}
 </style></head><body>
 
 <!-- ===== Entrada / canvi de contrasenya ===== -->
@@ -91,13 +97,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <!-- ===== Mapa ===== -->
 <div id="map"></div>
-<div id="top"><div id="sb"><span aria-hidden="true">🔎</span>&nbsp;<input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Els teus codis postals o poblacions"><button id="clr" aria-label="Esborrar">×</button></div><div id="sug"></div></div>
+<div id="top"><div id="sb"><span aria-hidden="true">🔎</span>&nbsp;<input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Els teus codis postals o poblacions"><button id="clr" aria-label="Esborrar">×</button></div><div id="sug"></div><button id="tpill" class="hide" type="button">👥 <span id="tpn">Tots els tècnics</span></button></div>
+<div id="tp"><div id="tph"><h3>Tria un tècnic</h3><button id="tpx" aria-label="Tancar">×</button></div><input id="tpq" type="text" placeholder="Cerca pel nom o el codi…" autocomplete="off"><div id="tpl"></div></div>
 <button id="loc" aria-label="On sóc">📍</button>
 <div id="sheet"><div class="grab"></div><button class="x" id="shx" aria-label="Tancar">×</button><div id="shc"></div></div>
 
 <!-- ===== El meu parc ===== -->
 <div class="page" id="park">
- <div class="ph"><h2 id="pkn">El meu parc</h2><div class="sub" id="pkdt"></div><div class="kpis"><div><b id="k1">–</b><span>màquines</span></div><div><b id="k2">–</b><span>poblacions</span></div><div><b id="k3">–</b><span>codis postals</span></div></div></div>
+ <div class="ph"><h2 id="pkn">El meu parc</h2><div class="sub" id="pkdt"></div><button id="pkt" class="hide" type="button"></button><div class="kpis"><div><b id="k1">–</b><span>màquines</span></div><div><b id="k2">–</b><span>poblacions</span></div><div><b id="k3">–</b><span>codis postals</span></div></div></div>
  <div class="body" id="pkb">
   <div class="card"><h3>Per tipus</h3><div id="bty"></div></div>
   <div class="card"><h3>Per marca</h3><div id="bmk"></div></div>
@@ -138,7 +145,7 @@ function toast(t,ms){const d=$('toast');d.textContent=t;d.style.display='block';
 let S=ls.get('pt_ses');   // {at,rt,exp,codi,nom,pw}
 function jwt(t){try{return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){return{}}}
 function setSes(r){const p=jwt(r.access_token);S={at:r.access_token,rt:r.refresh_token,exp:Date.now()+(r.expires_in||3600)*1000-60000,
-  codi:(p.app_metadata||{}).codi||'',nom:(p.user_metadata||{}).nom||'',pw:!!(p.user_metadata||{}).pw_ok};ls.set('pt_ses',S)}
+  codi:(p.app_metadata||{}).codi||'',adm:(p.app_metadata||{}).admin===true,nom:(p.user_metadata||{}).nom||'',pw:!!(p.user_metadata||{}).pw_ok};ls.set('pt_ses',S)}
 async function authReq(path,body,method,tok){
   const r=await fetch(SB.url+'/auth/v1/'+path,{method:method||'POST',headers:Object.assign({apikey:SB.key,'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.msg||j.error_description||j.message||('Error '+r.status));e.status=r.status;e.code=j.error_code||j.code;throw e}return j}
@@ -147,7 +154,7 @@ async function token(){
   if(Date.now()<S.exp)return S.at;
   try{setSes(await authReq('token?grant_type=refresh_token',{refresh_token:S.rt}));return S.at}
   catch(e){if(e.status>=400&&e.status<500){logout(true)}throw e}}
-function logout(expired){ls.del('pt_ses');if(S)ls.del('pt_data_'+S.codi);S=null;DATA=null;FIT=false;MORE={};STARTED=false;if(LAY)LAY.clearLayers();$('sheet').classList.remove('on');setPage('map');showAuth('log');if(expired)$('lerr').textContent='La sessió ha caducat. Torna a entrar.'}
+function logout(expired){ls.del('pt_ses');if(S)ls.del('pt_data_'+S.codi);S=null;DATA=null;FIT=false;MORE={};STARTED=false;TSEL='';NOMS={};if(LAY)LAY.clearLayers();$('sheet').classList.remove('on');setPage('map');showAuth('log');if(expired)$('lerr').textContent='La sessió ha caducat. Torna a entrar.'}
 
 function showAuth(m){$('auth').classList.toggle('hide',!m);$('flog').classList.toggle('hide',m!=='log');$('fpw').classList.toggle('hide',m!=='pw')}
 $('flog').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.go');$('lerr').textContent='';
@@ -170,18 +177,22 @@ $('fpw').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.
 $('pwx').onclick=()=>showAuth(null);
 
 // ---------------- Dades del parc (només les del tècnic: ho filtra el servidor) ----------------
-let DATA=null,CPS=null,STARTED=false;const TYO=['GD','GF','PP','3D'];
+let DATA=null,CPS=null,STARTED=false,NOMS={},TSEL='';   // TSEL: tècnic filtrat (només administrador; buit = tots)
+const VR=()=>!DATA?[]:(S&&S.adm&&TSEL?DATA.rows.filter(r=>r.codi===TSEL):DATA.rows);
+const TYO=['GD','GF','PP','3D'];
 async function fetchParc(){
   const out=[];const step=1000;
   for(let off=0;;off+=step){
     const t=await token();
-    const r=await fetch(SB.url+'/rest/v1/parc_tecnic?select=cp,poblacio,client,model,tipus,marca,especial,dt&order=cp.asc,client.asc,id.asc&limit='+step+'&offset='+off,{headers:{apikey:SB.key,Authorization:'Bearer '+t}});
+    const r=await fetch(SB.url+'/rest/v1/parc_tecnic?select=cp,poblacio,client,model,tipus,marca,especial,dt'+(S.adm?',codi':'')+'&order=cp.asc,client.asc,id.asc&limit='+step+'&offset='+off,{headers:{apikey:SB.key,Authorization:'Bearer '+t}});
     if(r.status===401){S.exp=0;off-=step;if(fetchParc.r=(fetchParc.r||0)+1,fetchParc.r>2)throw new Error('401');continue}
     if(!r.ok)throw new Error('Error '+r.status);
     const j=await r.json();out.push(...j);if(j.length<step)break}
-  fetchParc.r=0;return out}
+  fetchParc.r=0;
+  if(S.adm){try{const t=await token();const r=await fetch(SB.url+'/rest/v1/tecnics?select=codi,nom&order=nom.asc',{headers:{apikey:SB.key,Authorization:'Bearer '+t}});if(r.ok)NOMS=Object.fromEntries((await r.json()).map(x=>[x.codi,x.nom]))}catch(e){}}
+  return out}
 async function refresh(silent){
-  try{const rows=await fetchParc();DATA={t:Date.now(),rows};ls.set('pt_data_'+S.codi,DATA);render();if(!silent)toast('Dades actualitzades')}
+  try{const rows=await fetchParc();DATA={t:Date.now(),rows,noms:NOMS};ls.set('pt_data_'+S.codi,DATA);render();if(!silent)toast('Dades actualitzades')}
   catch(e){if(!S)return;if(!DATA){$('pkl').innerHTML='<div class="pemp">No s\'han pogut carregar les dades. Comprova la connexió i torna-ho a provar des de «Compte».</div>'}
     else if(!silent)toast(navigator.onLine?'No s\'ha pogut actualitzar':'Sense connexió: es mostren les últimes dades desades')}}
 
@@ -189,7 +200,7 @@ async function refresh(silent){
 let map,LAY,PAGE='map';
 function start(){STARTED=true;
   $('an').textContent=S.nom||'—';$('ac').textContent=S.codi;$('pkn').textContent=S.nom||('Tècnic '+S.codi);
-  DATA=ls.get('pt_data_'+S.codi);
+  DATA=ls.get('pt_data_'+S.codi);if(DATA&&DATA.noms)NOMS=DATA.noms;$('tpill').classList.toggle('hide',!S.adm);$('pkt').classList.toggle('hide',!S.adm);
   const go=()=>{render();refresh(true)};
   if(CPS)go();else fetch('cps.json').then(r=>r.json()).then(j=>{CPS=new Map(j.cp.map(o=>[o[0],o]));go()}).catch(()=>{CPS=new Map();go()})}
 
@@ -203,13 +214,13 @@ const MK=new Map();let SELCP=null,FIT=false;
 const rad=n=>{const z=map?map.getZoom():8;return Math.min(16,(z<9?4:z<11?6:z<13?8:10)+Math.sqrt(n)*.6)};
 
 // Agrupa les files per CP
-function byCP(){const m=new Map();(DATA?DATA.rows:[]).forEach(r=>{if(!m.has(r.cp))m.set(r.cp,[]);m.get(r.cp).push(r)});return m}
+function byCP(){const m=new Map();VR().forEach(r=>{if(!m.has(r.cp))m.set(r.cp,[]);m.get(r.cp).push(r)});return m}
 let GRP=new Map();
 function pob(cp,rows){return (CPS&&CPS.get(cp)?CPS.get(cp)[1]:'')||(rows&&rows[0]&&rows[0].poblacio)||''}
 
 function render(){
   if(!DATA){$('pkl').innerHTML='<div class="pemp">Carregant el teu parc…</div>';return}
-  GRP=byCP();const rows=DATA.rows;
+  GRP=byCP();const rows=DATA.rows;pillTxt();
   const dt=rows.length?rows[0].dt:'';$('pkdt').textContent=dt?'Dades del '+dt:'';$('ad').textContent=dt||'—';
   // ---- mapa ----
   initMap();LAY.clearLayers();MK.clear();const pts=[];
@@ -256,7 +267,7 @@ function bars(m,lim,id){const E=[...m.entries()].sort((a,b)=>b[1]-a[1]);const mx
   return h+(all?'':'<button class="more" type="button" data-more="'+id+'">Veure totes ('+E.length+') ›</button>')}
 const cnt=(rows,f)=>{const m=new Map();rows.forEach(r=>{const k=f(r);if(k)m.set(k,(m.get(k)||0)+1)});return m};
 let MORE={};
-function renderPark(){if(!DATA)return;const rows=DATA.rows;
+function renderPark(){if(!DATA)return;const rows=VR();
   const pobs=new Map();GRP.forEach((L2,cp)=>{const p=pob(cp,L2)||cp;if(!pobs.has(p))pobs.set(p,[]);pobs.get(p).push([cp,L2])});
   $('k1').textContent=fmt(rows.length);$('k2').textContent=fmt(pobs.size);$('k3').textContent=fmt(GRP.size);
   const ty=cnt(rows,r=>r.tipus);const tyo=new Map([...TYO.filter(t=>ty.has(t)).map(t=>[t,ty.get(t)]),...[...ty].filter(([k])=>!TYO.includes(k))]);
@@ -276,6 +287,17 @@ function detail(cp){const L2=GRP.get(cp)||[];$('dett').textContent=cp+' · '+pob
   $('detb').innerHTML=machines(L2)+(CPS.get(cp)?'<button class="btn" type="button" id="detm">Veure aquest CP al mapa</button>':'');$('det').classList.add('on');$('detb').scrollTop=0;
   const bm=$('detm');if(bm)bm.onclick=()=>{setPage('map');showCP(cp,true)}}
 $('detx').onclick=()=>$('det').classList.remove('on');
+
+// ---------------- Administrador: triar tècnic ----------------
+const tname=c=>NOMS[c]?NOMS[c]+' ('+c+')':'Tècnic '+c;
+function pillTxt(){const t=TSEL?tname(TSEL):'Tots els tècnics';$('tpn').textContent=t;$('pkt').innerHTML='👥 '+esc(t)+'<small>Canviar ›</small>';
+  if(S&&S.adm)$('pkn').textContent=TSEL?(NOMS[TSEL]||'Tècnic '+TSEL):'Tot el parc'}
+function tpList(){const v=nz($('tpq').value);const n=new Map();(DATA?DATA.rows:[]).forEach(r=>n.set(r.codi,(n.get(r.codi)||0)+1));
+  const L2=[...n.keys()].map(c=>[c,tname(c),n.get(c)]).filter(x=>!v||nz(x[1]).includes(v)).sort((a,b)=>a[1].localeCompare(b[1],'ca'));
+  $('tpl').innerHTML=(v?'':'<button class="all" data-t="">Tots els tècnics<small>'+fmt(DATA?DATA.rows.length:0)+'</small></button>')+L2.map(x=>'<button data-t="'+esc(x[0])+'">'+esc(x[1])+'<small>'+fmt(x[2])+' màq.</small></button>').join('')}
+function openTP(){$('tpq').value='';tpList();$('tp').classList.add('on')}
+$('tpill').onclick=openTP;$('pkt').onclick=openTP;$('tpx').onclick=()=>$('tp').classList.remove('on');$('tpq').addEventListener('input',tpList);
+$('tpl').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;TSEL=b.dataset.t;$('tp').classList.remove('on');$('sheet').classList.remove('on');$('det').classList.remove('on');SELCP=null;FIT=false;MORE={};render()});
 
 // ---------------- Compte ----------------
 $('bref').onclick=()=>{toast('Actualitzant…',1500);refresh(false)};
