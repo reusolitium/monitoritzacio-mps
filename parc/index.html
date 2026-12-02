@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="ca"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="theme-color" content="#25698a">
+<meta name="theme-color" content="#f2f2f7">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,129 +13,205 @@
 <title>El meu parc · Tècnics</title>
 <link rel="stylesheet" href="leaflet.css">
 <style>
-:root{--ink:#0e2a47;--mut:#5b6b7a;--line:#e2e8f0;--acc:#25698a;--bg:#f1f5f7;--nav:58px}
-*{box-sizing:border-box}html,body{margin:0;height:100%;font:16px system-ui,-apple-system,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;background:var(--bg)}
-button{font:inherit;color:inherit;cursor:pointer}
+:root{--blue:#25698a;--blue2:#1d5873;--green:#69b437;--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--mut:#8a8a8e;--sep:rgba(60,60,67,.16);--fill:#e9e9ee;--red:#d93a3a;--nav:56px;
+  --ff:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:16px/1.35 var(--ff);color:var(--ink);-webkit-tap-highlight-color:transparent;background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+input{font:inherit;color:inherit}
 .hide{display:none!important}
+svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+svg.s{width:17px;height:17px}
 /* ---------- entrada ---------- */
-#auth{position:fixed;inset:0;z-index:3000;background:linear-gradient(160deg,#25698a,#0e2a47);display:flex;align-items:center;justify-content:center;padding:24px}
-#auth form{width:100%;max-width:360px;background:#fff;border-radius:20px;padding:26px 22px 22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
-#auth h1{margin:0 0 4px;font-size:24px}#auth p{margin:0 0 18px;color:var(--mut);font-size:15px;line-height:1.4}
-#auth label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
-#auth input{width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:14px;font-size:17px;outline:0}
-#auth input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,105,138,.15)}
-#auth .go{margin-top:20px;width:100%;border:0;border-radius:12px;background:var(--acc);color:#fff;font-size:17px;font-weight:700;padding:15px}
-#auth .go:disabled{opacity:.6}
-#auth .err{margin-top:12px;color:#b91c1c;font-size:14px;min-height:1em}
-#auth .lnk{display:block;margin:14px auto 0;border:0;background:none;color:var(--mut);font-size:14px;text-decoration:underline}
+#auth{position:fixed;inset:0;z-index:3000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+#auth form{width:100%;max-width:380px}
+#auth .logo{display:block;height:34px;margin:0 auto 34px}
+#auth h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.4px;text-align:center}
+#auth .lead{margin:6px 0 26px;color:var(--mut);font-size:15px;text-align:center}
+#auth #pwu{margin:6px 0 2px;text-align:center;font-weight:600;font-size:15px;color:var(--ink)}
+.fields{background:var(--card);border-radius:14px;overflow:hidden}
+.fields label{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:52px;border-top:.5px solid var(--sep)}
+.fields label:first-child{border-top:0}
+.fields span{width:118px;flex:none;font-size:15px;color:var(--ink)}
+.fields input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:17px;padding:14px 0}
+.fields input::placeholder{color:#b3b3b8}
+#auth .go,.btnp{margin-top:22px;width:100%;border-radius:14px;background:var(--blue);color:#fff;font-size:17px;font-weight:600;padding:15px;transition:opacity .15s}
+#auth .go:active,.btnp:active{opacity:.75}#auth .go:disabled{opacity:.5}
+#auth .err{margin-top:12px;color:var(--red);font-size:14px;min-height:1em;text-align:center}
+#auth .note{margin:20px 4px 0;color:var(--mut);font-size:13px;text-align:center}
+#auth .ver{margin-top:28px;color:#b3b3b8;font-size:11px;text-align:center}
+#auth .lnk{display:block;margin:16px auto 0;color:var(--blue);font-size:15px}
 /* ---------- mapa ---------- */
-#map{position:fixed;left:0;right:0;top:0;bottom:calc(env(safe-area-inset-bottom) + var(--nav));background:#e5e7eb}
-#top{position:fixed;left:0;right:0;top:0;z-index:1000;padding:calc(env(safe-area-inset-top) + 10px) 10px 0}
-#sb{display:flex;align-items:center;background:#fff;border-radius:14px;box-shadow:0 4px 18px rgba(15,23,42,.18);padding:0 6px 0 14px}
-#q{flex:1;border:0;outline:0;font-size:17px;padding:14px 0;background:transparent;min-width:0}
-#clr{border:0;background:none;font-size:22px;color:var(--mut);padding:6px 10px;display:none}
-#sug{margin-top:6px;background:#fff;border-radius:14px;box-shadow:0 4px 18px rgba(15,23,42,.18);max-height:55vh;overflow:auto;display:none}
-#sug button{display:flex;width:100%;text-align:left;border:0;background:none;padding:12px 14px;border-bottom:1px solid var(--line);gap:10px;align-items:center}
-#sug button:last-child{border-bottom:0}#sug b{min-width:52px}#sug small{color:var(--mut);margin-left:auto}#sug .emp{padding:14px;color:var(--mut)}
-#loc{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + var(--nav) + 18px);z-index:999;width:52px;height:52px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 14px rgba(15,23,42,.25);font-size:22px}
-#sheet{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + var(--nav));z-index:1001;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(15,23,42,.2);padding:10px 16px 18px;transform:translateY(120%);transition:transform .22s ease;max-height:62vh;overflow:auto}
+#map{position:fixed;left:0;right:0;top:0;bottom:calc(env(safe-area-inset-bottom) + var(--nav));background:#e8eaed}
+#top{position:fixed;left:0;right:0;top:0;z-index:1000;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;pointer-events:none}#top>*{pointer-events:auto}
+.glass{background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+#sb{display:flex;align-items:center;gap:8px;border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,.12);padding:0 8px 0 12px;color:var(--mut)}
+#q{flex:1;border:0;outline:0;font-size:17px;padding:13px 0;background:transparent;min-width:0;color:var(--ink)}#q::placeholder{color:var(--mut)}
+#clr{display:none;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;color:var(--mut)}
+#sug{margin-top:8px;background:var(--card);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.14);max-height:55vh;overflow:auto;display:none}
+#sug button{display:flex;width:100%;text-align:left;padding:12px 16px;border-top:.5px solid var(--sep);gap:12px;align-items:center}
+#sug button:first-child{border-top:0}#sug b{min-width:52px;font-weight:600;color:var(--blue)}#sug span{flex:1;font-size:15px}#sug small{color:var(--mut);font-size:13px}#sug .emp{padding:16px;color:var(--mut);font-size:15px}
+#tpill{margin-top:10px;display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 14px 8px 12px;font-size:15px;font-weight:600;color:var(--blue);box-shadow:0 2px 12px rgba(0,0,0,.12)}
+#loc{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + var(--nav) + 16px);z-index:999;width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--blue);box-shadow:0 2px 14px rgba(0,0,0,.14)}
+#sheet{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + var(--nav));z-index:1001;background:var(--bg);border-radius:14px 14px 0 0;box-shadow:0 -4px 30px rgba(0,0,0,.16);padding:8px 16px 18px;transform:translateY(120%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-height:64vh;overflow:auto}
 #sheet.on{transform:none}
-#sheet .grab{width:42px;height:5px;border-radius:3px;background:#cbd5e1;margin:0 auto 10px}
-#sheet h2{margin:0;font-size:24px;color:var(--acc)}#sheet .pl{color:var(--mut);margin:2px 0 6px;font-size:15px}
-#sheet .x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:26px;color:var(--mut);padding:6px 10px}
-.leaflet-control-attribution{font-size:9px}.leaflet-control-zoom{display:none}
+#sheet .grab{width:36px;height:5px;border-radius:3px;background:#c7c7cc;margin:0 auto 12px}
+#sheet h2{margin:0;font-size:26px;font-weight:700;letter-spacing:-.3px}#sheet .pl{color:var(--mut);margin:2px 0 8px;font-size:15px}
+.xbtn{position:absolute;right:14px;top:16px;width:30px;height:30px;border-radius:50%;background:var(--fill);color:#6e6e73;display:flex;align-items:center;justify-content:center}
+.leaflet-control-attribution{font-size:9px;background:rgba(255,255,255,.6)!important}.leaflet-control-zoom{display:none}
+.leaflet-tooltip{border:0;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.15);font:13px var(--ff);padding:4px 8px}
 /* ---------- llistes de màquines ---------- */
-.cl{background:#fff;margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.clh{display:flex;justify-content:space-between;gap:8px;background:#f8fafc;padding:10px 12px;font-weight:700}.clh small{color:var(--mut);font-weight:600;white-space:nowrap}
-.ml{display:flex;gap:10px;padding:10px 12px;border-top:1px solid var(--line);font-size:15px}.ml .q{min-width:34px;font-weight:700;color:var(--acc)}.ml small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
-.tag{display:inline-block;background:#fef3c7;color:#92400e;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;margin-left:4px}
+.cl{background:var(--card);margin-top:12px;border-radius:12px;overflow:hidden}
+.clh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 16px 10px;font-weight:600;font-size:16px}.clh small{color:var(--mut);font-weight:400;font-size:13px;white-space:nowrap;padding-top:2px}
+.clh .cc{display:block;font-weight:400;color:var(--mut);font-size:13px;margin-top:1px}
+.ml{display:flex;gap:12px;padding:10px 16px;border-top:.5px solid var(--sep);font-size:15px;margin-left:0}.ml .q{min-width:34px;font-weight:600;color:var(--blue);font-variant-numeric:tabular-nums}.ml small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.tag{display:inline-block;background:rgba(105,180,55,.14);color:#3f7a17;border-radius:5px;padding:0 6px;font-size:11px;font-weight:600;margin-left:6px;letter-spacing:.2px}
 /* ---------- pàgines ---------- */
 .page{position:fixed;left:0;right:0;top:0;bottom:calc(env(safe-area-inset-bottom) + var(--nav));z-index:1050;background:var(--bg);display:none;flex-direction:column}.page.on{display:flex}
-.ph{background:var(--acc);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 16px}.ph h2{margin:0;font-size:22px}.ph .sub{opacity:.85;font-size:14px;margin-top:2px}
-.body{flex:1;overflow:auto;padding:4px 12px 20px}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.kpis div{background:rgba(255,255,255,.16);border-radius:12px;padding:10px 8px;text-align:center}.kpis b{display:block;font-size:24px}.kpis span{font-size:12px;opacity:.9}
-.card{background:#fff;border-radius:14px;margin-top:12px;box-shadow:0 1px 3px rgba(15,23,42,.08);padding:12px 14px}
-.card h3{margin:0 0 8px;font-size:16px}
-.bar{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:15px}.bar span{width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{flex:1;height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden}.bar i em{display:block;height:100%;background:var(--acc);border-radius:6px}.bar b{min-width:44px;text-align:right}
-.more{border:0;background:none;color:var(--acc);font-weight:600;padding:6px 0 0}
-#pkq{margin:12px 0 0;width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;outline:0;background:#fff}
-.pob{background:#fff;border-radius:14px;margin-top:10px;box-shadow:0 1px 3px rgba(15,23,42,.08);overflow:hidden}.pobh{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px 6px;font-weight:700;font-size:17px}.pobh small{color:var(--mut);font-weight:600;font-size:13px}
-.pob button{display:flex;width:100%;align-items:center;gap:10px;border:0;border-top:1px solid var(--line);background:none;padding:12px 14px;text-align:left}.pob button b{min-width:58px}.pob button span{flex:1;color:var(--mut);font-size:14px}.pob button i{font-style:normal;font-weight:700;color:var(--acc)}.pob button:after{content:'›';color:#94a3b8;font-size:22px;margin-left:4px}
-.pemp{padding:30px 20px;text-align:center;color:var(--mut)}
+.body{flex:1;overflow:auto;padding:0 16px 28px;-webkit-overflow-scrolling:touch}
+.lt{padding:calc(env(safe-area-inset-top) + 18px) 4px 6px}.lt h2{margin:0;font-size:32px;font-weight:700;letter-spacing:-.5px}.lt .sub{color:var(--mut);font-size:15px;margin-top:2px}
+#pkt{margin-top:12px;display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:11px 14px;font-size:16px;font-weight:600;width:100%;text-align:left;color:var(--blue)}#pkt small{margin-left:auto;color:var(--mut);font-weight:400;font-size:14px;display:flex;align-items:center;gap:2px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.kpis div{background:var(--card);border-radius:14px;padding:14px 12px}.kpis b{display:block;font-size:26px;font-weight:700;letter-spacing:-.5px;color:var(--ink);font-variant-numeric:tabular-nums}.kpis span{font-size:13px;color:var(--mut)}
+.kpis div:first-child b{color:var(--blue)}
+.sh{margin:26px 16px 7px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.card{background:var(--card);border-radius:14px;padding:6px 16px}
+.bar{display:flex;align-items:center;gap:12px;padding:9px 0;font-size:15px;border-top:.5px solid var(--sep)}.bar:first-child{border-top:0}.bar span{width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{flex:1;height:6px;background:var(--fill);border-radius:3px;overflow:hidden}.bar i em{display:block;height:100%;background:var(--blue);border-radius:3px}.bar b{min-width:46px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+#besp .bar i em{background:var(--green)}
+.more{color:var(--blue);font-size:15px;padding:10px 0 8px;display:flex;align-items:center;gap:2px;border-top:.5px solid var(--sep);width:100%}
+.search2{display:flex;align-items:center;gap:8px;margin:26px 0 0;background:var(--fill);border-radius:11px;padding:0 10px;color:var(--mut)}
+#pkq{flex:1;border:0;outline:0;background:none;padding:10px 0;font-size:16px;color:var(--ink)}
+.pob{background:var(--card);border-radius:14px;margin-top:12px;overflow:hidden}.pobh{display:flex;justify-content:space-between;align-items:baseline;padding:13px 16px 8px;font-weight:600;font-size:17px}.pobh small{color:var(--mut);font-weight:400;font-size:14px}
+.pob button{display:flex;width:100%;align-items:center;gap:12px;border-top:.5px solid var(--sep);padding:12px 12px 12px 16px;text-align:left}.pob button b{min-width:56px;font-weight:600}.pob button span{flex:1;color:var(--mut);font-size:14px}.pob button i{font-style:normal;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}.pob button svg{color:#c7c7cc}
+.pemp{padding:40px 20px;text-align:center;color:var(--mut);font-size:15px}
 #det{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:2}#det.on{display:flex}
-#deth{display:flex;align-items:center;gap:8px;background:#fff;border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 8px) 8px 10px}#deth button{border:0;background:none;font-size:28px;color:var(--acc);padding:2px 12px}#deth div{flex:1}#deth b{display:block;font-size:19px}#deth small{color:var(--mut)}
-.btn{margin-top:12px;width:100%;border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:12px;padding:13px;font-weight:600}
-.btn.p{background:var(--acc);color:#fff}.btn.d{border-color:#b91c1c;color:#b91c1c}
-.row{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.row:first-of-type{border-top:0}.row span{color:var(--mut)}
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:1080;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 10px rgba(15,23,42,.08);height:calc(env(safe-area-inset-bottom) + var(--nav))}
-#nav button{flex:1;border:0;background:none;font-size:13px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}#nav button b{font-size:20px;line-height:1}#nav button.on{color:var(--acc)}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translateX(-50%);z-index:2000;background:#0e2a47;color:#fff;border-radius:10px;padding:9px 14px;font-size:14px;display:none;max-width:90vw;text-align:center}
-#tpill{margin-top:8px;display:inline-flex;align-items:center;gap:8px;border:0;background:var(--acc);color:#fff;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:600;box-shadow:0 4px 14px rgba(15,23,42,.18)}
-#tp{position:fixed;inset:0;z-index:2500;background:#fff;display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}#tp.on{display:flex}
-#tph{display:flex;align-items:center;gap:8px;padding:12px 12px 8px}#tph h3{flex:1;margin:0 0 0 6px;font-size:20px}#tph button{border:0;background:none;font-size:28px;color:var(--mut);padding:4px 10px}
-#tpq{margin:0 14px 8px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:17px;outline:0}
-#tpl{flex:1;overflow:auto;padding:0 6px calc(env(safe-area-inset-bottom) + 10px)}#tpl button{display:flex;width:100%;align-items:center;gap:12px;border:0;background:none;padding:14px 12px;border-bottom:1px solid var(--line);font-size:17px;text-align:left}#tpl button small{margin-left:auto;color:var(--mut);font-size:13px}#tpl .all{font-weight:700;color:var(--acc)}
-#pkt{margin-top:10px;display:flex;align-items:center;gap:10px;border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:12px;padding:10px 12px;font-size:16px;font-weight:700;width:100%;text-align:left}#pkt small{margin-left:auto;font-weight:600;opacity:.85;font-size:13px}
+#deth{display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top) + 8px) 8px 8px;border-bottom:.5px solid var(--sep)}
+#detx{display:flex;align-items:center;color:var(--blue);font-size:17px;padding:6px 6px 6px 0}
+#deth div{flex:1;text-align:center;padding-right:60px}#deth b{display:block;font-size:17px;font-weight:600}#deth small{color:var(--mut);font-size:13px}
+.btn{margin-top:14px;width:100%;border-radius:12px;background:var(--card);color:var(--blue);padding:14px;font-weight:600;font-size:16px}
+/* llistes agrupades (Compte) */
+.grp{background:var(--card);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:48px;border-top:.5px solid var(--sep);font-size:16px;width:100%;text-align:left}.row:first-child{border-top:0}
+.row>span:not(.ico){flex:1}.row>b{font-weight:400;color:var(--mut)}
+.row.act{color:var(--blue)}.row .ico svg{color:#fff}.row.red{color:var(--red);justify-content:center}
+.ico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}.ico svg{width:18px;height:18px;stroke-width:2}
+.ico.b{background:var(--blue)}.ico.g{background:var(--green)}.ico.k{background:#8e8e93}
+.stx{padding:13px 16px;font-size:15px;display:flex;gap:10px;align-items:flex-start}.stx svg{margin-top:1px}
+.inp{width:100%;border:0;outline:0;background:var(--fill);border-radius:10px;padding:12px;font-size:16px}
+.ft{margin:8px 16px 0;font-size:13px;color:var(--mut)}
+#xlog{font-size:14px;padding:0 16px 12px}#xlog small{color:var(--mut)}
+.file{display:flex;align-items:center;gap:10px;padding:12px 16px;border-top:.5px solid var(--sep);color:var(--blue);font-size:16px;cursor:pointer}.file input{display:none}.file>span:not(.ico){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* barra de pestanyes */
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:1080;display:flex;border-top:.5px solid rgba(0,0,0,.16);padding-bottom:env(safe-area-inset-bottom);height:calc(env(safe-area-inset-bottom) + var(--nav))}
+#nav button{flex:1;font-size:10.5px;font-weight:500;color:#8e8e93;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;letter-spacing:.1px}
+#nav button svg{width:25px;height:25px;stroke-width:1.7}#nav button.on{color:var(--blue)}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);z-index:3500;background:rgba(28,28,30,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;display:none;max-width:88vw;text-align:center}
+#ldg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + var(--nav) + 18px);transform:translateX(-50%);z-index:1500;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:500;box-shadow:0 2px 14px rgba(0,0,0,.14);display:flex;align-items:center;gap:8px}
+.spin{width:14px;height:14px;border:2px solid var(--fill);border-top-color:var(--blue);border-radius:50%;animation:sp 0.8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+/* selector de tècnic */
+#tp{position:fixed;inset:0;z-index:2500;background:var(--bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}#tp.on{display:flex}
+#tph{display:flex;align-items:center;padding:14px 16px 6px}#tph h3{flex:1;margin:0;font-size:22px;font-weight:700}#tpx{color:var(--blue);font-size:17px;font-weight:600}
+.tps{display:flex;align-items:center;gap:8px;margin:6px 16px 10px;background:var(--fill);border-radius:11px;padding:0 10px;color:var(--mut)}
+#tpq{flex:1;border:0;outline:0;background:none;padding:10px 0;font-size:16px}
+#tpl{flex:1;overflow:auto;margin:0 16px calc(env(safe-area-inset-bottom) + 12px);background:var(--card);border-radius:14px;align-self:stretch}
+#tpl button{display:flex;width:100%;align-items:center;gap:12px;padding:13px 16px;border-top:.5px solid var(--sep);font-size:16px;text-align:left}#tpl button:first-child{border-top:0}#tpl button small{margin-left:auto;color:var(--mut);font-size:14px}#tpl .all{font-weight:600;color:var(--blue)}
 </style></head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z"/><path d="M9 4v14M15 6v14"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></symbol>
+ <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.3 7.5-5.3s6.1 1.7 7.5 5.3"/></symbol>
+ <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.8 19.5c1.1-3 3.4-4.5 6.2-4.5s5.1 1.5 6.2 4.5"/><path d="M16 5.2a3.3 3.3 0 0 1 0 6.6M17.5 15.2c1.8.5 3 1.9 3.7 4.3"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+ <symbol id="i-loc" viewBox="0 0 24 24"><path d="M20.5 3.5 3.5 10.6l7.4 2.5 2.5 7.4z"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></symbol>
+ <symbol id="i-cr" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
+ <symbol id="i-cl" viewBox="0 0 24 24"><path d="M15 5.5 8.5 12l6.5 6.5"/></symbol>
+ <symbol id="i-ref" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+ <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H14"/><path d="M10 8 6 12l4 4M6 12h10"/></symbol>
+ <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16.2 9.5"/></symbol>
+ <symbol id="i-wait" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></symbol>
+ <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.2M12 17h.01"/></symbol>
+ <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+</svg>
 
 <!-- ===== Entrada / canvi de contrasenya ===== -->
 <div id="auth">
  <form id="flog" autocomplete="on">
-  <h1>El meu parc</h1><p>Entra amb el teu codi de tècnic i la contrasenya.</p>
-  <label for="lc">Codi de tècnic</label><input id="lc" name="username" inputmode="numeric" autocomplete="username" placeholder="p. ex. 70015" required>
-  <label for="lp">Contrasenya</label><input id="lp" name="password" type="password" autocomplete="current-password" required>
+  <img class="logo" src="logo-solitium.png" alt="Grupo Solitium">
+  <h1>El meu parc</h1><p class="lead">Entra amb el teu codi de tècnic</p>
+  <div class="fields">
+   <label><span>Codi</span><input id="lc" name="username" inputmode="numeric" autocomplete="username" placeholder="70015" required></label>
+   <label><span>Contrasenya</span><input id="lp" name="password" type="password" autocomplete="current-password" placeholder="Obligatòria" required></label>
+  </div>
   <button class="go" type="submit">Entrar</button><div class="err" id="lerr"></div>
-  <p style="margin:14px 0 0;font-size:13px">Si has oblidat la contrasenya, demana al teu gestor que te la restableixi.</p>
-  <p style="margin:8px 0 0;font-size:11px;color:#94a3b8;text-align:right">Versió 3.1 · 02/12</p>
+  <p class="note">Si has oblidat la contrasenya, demana al teu gestor que te la restableixi.</p>
+  <p class="ver">Versió 3.2 · 02/12</p>
  </form>
  <form id="fpw" class="hide" autocomplete="off">
-  <h1>Nova contrasenya</h1><p id="pwu" style="margin:0 0 6px;font-weight:600;color:var(--ink)"></p><p id="pwi">Per seguretat, canvia la contrasenya genèrica per una de teva. Mínim 6 caràcters.</p>
-  <div id="p0w" class="hide"><label for="p0">Contrasenya actual</label><input id="p0" type="password" autocomplete="current-password"></div>
-  <label for="p1">Nova contrasenya</label><input id="p1" type="password" autocomplete="new-password" minlength="6" required>
-  <label for="p2">Repeteix-la</label><input id="p2" type="password" autocomplete="new-password" minlength="6" required>
+  <img class="logo" src="logo-solitium.png" alt="Grupo Solitium">
+  <h1>Nova contrasenya</h1><p id="pwu"></p><p class="lead" id="pwi">Per seguretat, canvia la contrasenya genèrica per una de teva. Mínim 6 caràcters.</p>
+  <div class="fields">
+   <label id="p0w" class="hide"><span>Actual</span><input id="p0" type="password" autocomplete="current-password" placeholder="Contrasenya actual"></label>
+   <label><span>Nova</span><input id="p1" type="password" autocomplete="new-password" minlength="6" placeholder="Mínim 6 caràcters" required></label>
+   <label><span>Repeteix-la</span><input id="p2" type="password" autocomplete="new-password" minlength="6" placeholder="Una altra vegada" required></label>
+  </div>
   <button class="go" type="submit">Desar</button><div class="err" id="perr"></div>
   <button class="lnk hide" type="button" id="pwx">Cancel·lar</button>
-  <button class="lnk hide" type="button" id="pwb">‹ Tornar enrere (m'he equivocat de codi)</button>
+  <button class="lnk hide" type="button" id="pwb">M'he equivocat de codi</button>
  </form>
 </div>
 
 <!-- ===== Mapa ===== -->
 <div id="map"></div>
-<div id="top"><div id="sb"><span aria-hidden="true">🔎</span>&nbsp;<input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Codi postal, població o client"><button id="clr" aria-label="Esborrar">×</button></div><div id="sug"></div><button id="tpill" class="hide" type="button">👥 <span id="tpn">Tots els tècnics</span></button></div>
-<div id="tp"><div id="tph"><h3>Tria un tècnic</h3><button id="tpx" aria-label="Tancar">×</button></div><input id="tpq" type="text" placeholder="Cerca pel nom o el codi…" autocomplete="off"><div id="tpl"></div></div>
-<button id="loc" aria-label="On sóc">📍</button>
-<div id="sheet"><div class="grab"></div><button class="x" id="shx" aria-label="Tancar">×</button><div id="shc"></div></div>
+<div id="top"><div id="sb" class="glass"><svg class="i s"><use href="#i-search"/></svg><input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Codi postal, població o client"><button id="clr" aria-label="Esborrar"><svg class="i s"><use href="#i-x"/></svg></button></div><div id="sug"></div><button id="tpill" class="hide glass" type="button"><svg class="i s"><use href="#i-people"/></svg><span id="tpn">Tots els tècnics</span></button></div>
+<div id="tp"><div id="tph"><h3>Tècnics</h3><button id="tpx" type="button">Fet</button></div><div class="tps"><svg class="i s"><use href="#i-search"/></svg><input id="tpq" type="text" placeholder="Nom o codi" autocomplete="off"></div><div id="tpl"></div></div>
+<button id="loc" class="glass" aria-label="On sóc"><svg class="i"><use href="#i-loc"/></svg></button>
+<div id="sheet"><div class="grab"></div><button class="xbtn" id="shx" aria-label="Tancar"><svg class="i s"><use href="#i-x"/></svg></button><div id="shc"></div></div>
 
 <!-- ===== El meu parc ===== -->
 <div class="page" id="park">
- <div class="ph"><h2 id="pkn">El meu parc</h2><div class="sub" id="pkdt"></div><button id="pkt" class="hide" type="button"></button><div class="kpis"><div><b id="k1">–</b><span>màquines</span></div><div><b id="k2">–</b><span>poblacions</span></div><div><b id="k3">–</b><span>codis postals</span></div></div></div>
  <div class="body" id="pkb">
-  <div class="card"><h3>Per tipus</h3><div id="bty"></div></div>
-  <div class="card"><h3>Per marca</h3><div id="bmk"></div></div>
-  <div class="card hide" id="cesp"><h3>Clients especials</h3><div id="besp"></div></div>
-  <input id="pkq" type="text" placeholder="Filtra per població o codi postal" autocomplete="off">
+  <div class="lt"><h2 id="pkn">El meu parc</h2><div class="sub" id="pkdt"></div></div>
+  <button id="pkt" class="hide" type="button"></button>
+  <div class="kpis"><div><b id="k1">–</b><span>màquines</span></div><div><b id="k2">–</b><span>poblacions</span></div><div><b id="k3">–</b><span>codis postals</span></div></div>
+  <div class="sh">Per tipus</div><div class="card"><div id="bty"></div></div>
+  <div class="sh">Per marca</div><div class="card"><div id="bmk"></div></div>
+  <div id="cesp" class="hide"><div class="sh">Clients especials</div><div class="card"><div id="besp"></div></div></div>
+  <div class="search2"><svg class="i s"><use href="#i-search"/></svg><input id="pkq" type="text" placeholder="Filtra per població o codi postal" autocomplete="off"></div>
   <div id="pkl"></div>
  </div>
- <div id="det"><div id="deth"><button id="detx" aria-label="Tornar">‹</button><div><b id="dett"></b><small id="dets"></small></div></div><div class="body" id="detb"></div></div>
+ <div id="det"><div id="deth" class="glass"><button id="detx" aria-label="Tornar"><svg class="i"><use href="#i-cl"/></svg>Parc</button><div><b id="dett"></b><small id="dets"></small></div></div><div class="body" id="detb"></div></div>
 </div>
 
 <!-- ===== Compte ===== -->
 <div class="page" id="acc">
- <div class="ph"><h2>El meu compte</h2></div>
- <div class="body"><div class="card"><div class="row"><span>Nom</span><b id="an"></b></div><div class="row"><span>Codi de tècnic</span><b id="ac"></b></div><div class="row"><span>Dades del parc</span><b id="ad"></b></div></div>
-  <div class="card"><h3>Noms dels clients</h3><div id="nst" style="font-size:14px;color:var(--mut)"></div>
-   <form id="nfm" class="hide" autocomplete="off"><input id="npw" type="password" autocomplete="current-password" placeholder="La teva contrasenya" style="margin-top:10px;width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px"><button class="btn p" type="submit">Activar</button></form></div>
-  <div class="card hide" id="xcard"><h3>Xifrar els noms dels clients</h3><div style="font-size:14px;color:var(--mut)">Tria l'Excel de Navision (columnes «Nº cliente» i «Nombre») o un CSV amb «client» i «nom». Els noms es xifren en aquest dispositiu per a cada tècnic i a Supabase només hi arriba el text xifrat. El fitxer no es puja enlloc.</div>
-   <input id="xfile" type="file" accept=".xlsx,.xls,.csv" style="margin-top:10px;width:100%"><button class="btn p" id="xbtn" type="button">Xifrar i pujar els noms</button><div id="xlog" style="margin-top:10px;font-size:14px"></div></div>
-  <button class="btn" id="bref" type="button">Actualitzar les dades</button>
-  <button class="btn" id="bpw" type="button">Canviar la contrasenya</button>
-  <button class="btn d" id="bout" type="button">Sortir</button>
+ <div class="body">
+  <div class="lt"><h2>Compte</h2></div>
+  <div class="sh">El meu compte</div>
+  <div class="grp"><div class="row"><span>Nom</span><b id="an"></b></div><div class="row"><span>Codi de tècnic</span><b id="ac"></b></div><div class="row"><span>Dades del parc</span><b id="ad"></b></div></div>
+  <div class="sh">Noms dels clients</div>
+  <div class="grp"><div class="stx" id="nst"></div>
+   <form id="nfm" class="hide" autocomplete="off" style="padding:0 16px 14px"><input class="inp" id="npw" type="password" autocomplete="current-password" placeholder="La teva contrasenya"><button class="btnp" type="submit" style="margin-top:10px;padding:12px;font-size:16px">Activar</button></form></div>
+  <div id="xcard" class="hide"><div class="sh">Administració</div>
+   <div class="grp"><div class="stx" style="color:var(--mut);font-size:14px"><span>Tria l'Excel de Navision (columnes «Nº cliente» i «Nombre»). Els noms es xifren en aquest dispositiu per a cada tècnic; a Supabase només hi arriba el text xifrat.</span></div>
+    <label class="file"><span class="ico g"><svg class="i"><use href="#i-doc"/></svg></span><span id="xfn">Triar el fitxer…</span><svg class="i s" style="color:#c7c7cc"><use href="#i-cr"/></svg><input id="xfile" type="file" accept=".xlsx,.xls,.csv"></label>
+    <button class="row act" id="xbtn" type="button"><span class="ico b"><svg class="i"><use href="#i-shield"/></svg></span><span>Xifrar i pujar els noms</span></button>
+    <div id="xlog"></div></div></div>
+  <div class="sh">&nbsp;</div>
+  <div class="grp">
+   <button class="row act" id="bref" type="button"><span class="ico b"><svg class="i"><use href="#i-ref"/></svg></span><span>Actualitzar les dades</span></button>
+   <button class="row act" id="bpw" type="button"><span class="ico k"><svg class="i"><use href="#i-key"/></svg></span><span>Canviar la contrasenya</span></button>
+  </div>
+  <div class="grp" style="margin-top:26px"><button class="row red" id="bout" type="button">Tancar la sessió</button></div>
+  <div style="text-align:center;margin-top:28px"><img src="logo-solitium.png" alt="Grupo Solitium" style="height:22px;opacity:.55"></div>
  </div>
 </div>
 
-<nav id="nav"><button data-p="map" class="on" type="button"><b>🗺️</b>Mapa</button><button data-p="park" type="button"><b>📋</b>El meu parc</button><button data-p="acc" type="button"><b>👤</b>Compte</button></nav>
+<nav id="nav" class="glass"><button data-p="map" class="on" type="button"><svg class="i"><use href="#i-map"/></svg>Mapa</button><button data-p="park" type="button"><svg class="i"><use href="#i-list"/></svg>El meu parc</button><button data-p="acc" type="button"><svg class="i"><use href="#i-person"/></svg>Compte</button></nav>
 <div id="toast"></div>
-<div id="ldg" class="hide" style="position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + var(--nav) + 16px);transform:translateX(-50%);z-index:1500;background:#fff;color:var(--ink);border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;box-shadow:0 4px 14px rgba(15,23,42,.25)">Carregant el parc…</div>
+<div id="ldg" class="hide glass"><span class="spin"></span><span id="ldgt">Carregant el parc…</span></div>
 
 <script src="leaflet.js"></script>
 <script>
@@ -217,7 +294,7 @@ async function fetchParc(){
 function pack(D){const C=['cp','client','model','tipus','marca','especial','codi'],o={t:D.t,dt:D.dt,noms:D.noms,nx:D.nx,n:D.rows.length,c:{}};
   C.forEach(c=>{if(!D.rows.length||!(c in D.rows[0]))return;const u=[],ix=new Map(),a=new Array(D.rows.length);D.rows.forEach((r,i)=>{const v=r[c]??'';let k=ix.get(v);if(k===undefined){k=u.length;u.push(v);ix.set(v,k)}a[i]=k});o.c[c]=[u,a]});return o}
 function unpack(o){if(!o)return null;if(o.rows)return o;const rows=new Array(o.n);for(let i=0;i<o.n;i++){const r={};for(const c in o.c)r[c]=o.c[c][0][o.c[c][1][i]];rows[i]=r}return{t:o.t,dt:o.dt,noms:o.noms,nx:o.nx,rows}}
-function loadMsg(p){if(DATA)return;$('pkl').innerHTML='<div class="pemp">Carregant el parc… '+(p?p+'%':'')+'</div>';$('ldg').textContent='Carregant el parc… '+(p?p+'%':'');$('ldg').classList.remove('hide')}
+function loadMsg(p){if(DATA)return;$('pkl').innerHTML='<div class="pemp">Carregant el parc'+(p?' · '+p+'%':'')+'…</div>';$('ldgt').textContent='Carregant el parc… '+(p?p+'%':'');$('ldg').classList.remove('hide')}
 async function refresh(silent){
   try{const f=await fetchParc();const nx=await fetchNames();DATA={t:Date.now(),rows:f.rows,dt:f.dt,noms:NOMS,nx:nx||(DATA&&DATA.nx)||null};await decNames();namesUI();$('ldg').classList.add('hide');setTimeout(()=>ls.set('pt_data_'+S.codi,pack(DATA)),300);render();if(!silent)toast('Dades actualitzades')}
   catch(e){if(!S)return;$('ldg').classList.add('hide');if(!DATA){$('pkl').innerHTML='<div class="pemp">No s\'han pogut carregar les dades. Comprova la connexió i torna-ho a provar des de «Compte».<br><small>'+esc(e.message)+'</small></div>';toast('No s\'han pogut carregar les dades',4000)}
@@ -271,8 +348,9 @@ async function decNames(){NM.clear();const nx=DATA&&DATA.nx;let k=await keyGet(S
     for(let i=0;i<nx.rows.length;i+=300)await Promise.all(nx.rows.slice(i,i+300).map(([c,n])=>aesDec(ak,n).then(b=>NM.set(c,td.decode(b))).catch(()=>{})));NST='ok'}
   catch(e){NST='pending'}}
 function namesUI(){const n=NM.size;
-  const t={ok:'✅ Es veuen els noms de '+fmt(n)+' clients.',pending:'🔑 La teva clau ja està creada. Els noms apareixeran quan el gestor els actualitzi.',locked:'Per veure els noms dels clients, escriu la teva contrasenya (només cal un cop en aquest mòbil).',none:''}[NST]||'';
-  $('nst').textContent=t+(NERR?' (Error: '+NERR+')':'');$('nfm').classList.toggle('hide',NST!=='locked')}
+  const IC={ok:'<svg class="i" style="color:var(--green)"><use href="#i-ok"/></svg>',pending:'<svg class="i" style="color:var(--blue)"><use href="#i-wait"/></svg>',locked:'<svg class="i" style="color:#8e8e93"><use href="#i-lock"/></svg>'};
+  const t={ok:'Es veuen els noms de '+fmt(n)+' clients.',pending:'La teva clau ja està creada. Els noms apareixeran quan el gestor els actualitzi.',locked:'Per veure els noms dels clients, escriu la teva contrasenya (només cal un cop en aquest mòbil).',none:''}[NST]||'';
+  $('nst').innerHTML=(IC[NST]||'')+'<span>'+esc(t)+(NERR?'<br><small style="color:var(--red)">'+esc(NERR)+'</small>':'')+'</span>';$('nst').classList.toggle('hide',!t);$('nfm').classList.toggle('hide',NST!=='locked')}
 $('nfm').onsubmit=async e=>{e.preventDefault();NERR='';const pw=$('npw').value,b=e.target.querySelector('button');if(!pw)return;b.disabled=true;b.textContent='Comprovant…';
   try{setSes(await authReq('token?grant_type=password',{email:S.codi.toLowerCase()+SB.dom,password:pw}));$('npw').value='';await unlockKeys(pw);const nx=await fetchNames();if(nx&&DATA)DATA.nx=nx;await decNames();render();namesUI();toast(NST==='ok'?'Noms activats':'Clau preparada')}
   catch(err){toast(err.status===400?'Contrasenya incorrecta':'No s\'ha pogut comprovar: '+err.message)}
@@ -305,13 +383,14 @@ async function encryptAll(file,log){
     await rest('claus_contingut?on_conflict=codi',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{codi,clau,pub_id:await pubId(pub),dt:new Date().toISOString()}])});
     fet.push(codi);tot+=rows.length;log('Xifrats '+fet.length+' comptes ('+fmt(tot)+' noms)…')}
   return {fet,falten,tot}}
-$('xbtn').onclick=async()=>{const f=$('xfile').files[0];if(!f){toast('Tria primer el fitxer amb els noms');return}const b=$('xbtn'),lg=$('xlog');b.disabled=true;
+$('xfile').onchange=()=>{const f=$('xfile').files[0];$('xfn').textContent=f?f.name:'Triar el fitxer…';$('xfn').style.color=f?'var(--ink)':''};
+$('xbtn').onclick=async()=>{const f=$('xfile').files[0];if(!f){toast('Tria primer el fitxer amb els noms');return}const b=$('xbtn'),lg=$('xlog');b.disabled=true;lg.innerHTML='<span style="color:var(--mut)">Xifrant…</span>';
   const log=t=>lg.textContent=t;
   try{const r=await encryptAll(f,log);const fn=c=>NOMS[c]?NOMS[c]+' ('+c+')':c;
-    lg.innerHTML='✅ Fet: noms xifrats per a <b>'+r.fet.length+'</b> comptes ('+fmt(r.tot)+' noms). Supabase només en té el text xifrat.'
-      +(r.falten.length?'<br><br>⏳ Encara sense clau (no han entrat amb la seva contrasenya): <b>'+r.falten.length+'</b><br><small>'+r.falten.filter(c=>c!=='ADMIN').map(c=>esc(fn(c))).join(' · ')+'</small><br>Quan entrin, torna a fer aquest pas.':'');
-    $('xfile').value='';refresh(true)}
-  catch(e){lg.textContent='❌ '+e.message}b.disabled=false};
+    lg.innerHTML='<b style="color:#3f7a17">Fet.</b> Noms xifrats per a <b>'+r.fet.length+'</b> compte'+(r.fet.length===1?'':'s')+' ('+fmt(r.tot)+' noms). Supabase només en té el text xifrat.'
+      +(r.falten.length?'<br><br><b>Encara sense clau</b> (no han entrat amb la seva contrasenya): <b>'+r.falten.length+'</b><br><small>'+r.falten.filter(c=>c!=='ADMIN').map(c=>esc(fn(c))).join(' · ')+'</small><br>Quan entrin, torna a fer aquest pas.':'');
+    $('xfile').value='';$('xfn').textContent='Triar el fitxer…';$('xfn').style.color='';refresh(true)}
+  catch(e){lg.innerHTML='<span style="color:var(--red)">'+esc(e.message)+'</span>'}b.disabled=false};
 
 // ---------------- Arrencada ----------------
 let map,LAY,PAGE='map';
@@ -354,8 +433,8 @@ function machines(L2){   // agrupa per client → model
   const NC={};L2.forEach(r=>{const n=cname(r);if(n)NC[r.client||'']=n});
   const by=new Map();L2.forEach(r=>{const k=r.client||'';if(!by.has(k))by.set(k,new Map());const g=by.get(k),kk=[r.model,r.tipus,r.marca,r.especial].join('|');g.set(kk,(g.get(kk)||0)+1)});
   return[...by.entries()].map(([k,g])=>[k,g,[...g.values()].reduce((a,b)=>a+b,0)]).sort((a,b)=>b[2]-a[2]||a[0].localeCompare(b[0])).map(([k,g,n])=>
-    '<div class="cl"><div class="clh"><span>'+(NC[k]?esc(NC[k])+'<small style="display:block;font-weight:500">'+esc(k)+'</small>':esc(k||'Sense codi de client'))+'</span><small>'+n+' màq.</small></div>'
-    +[...g.entries()].sort((a,b)=>b[1]-a[1]).map(([kk,q])=>{const [mo,ty,mk,es]=kk.split('|');return'<div class="ml"><span class="q">×'+q+'</span><span>'+esc(mo||'Model desconegut')+'<small>'+esc(ty)+(mk?' · '+esc(mk):'')+(es?' <span class="tag">'+esc(es)+'</span>':'')+'</small></span></div>'}).join('')+'</div>').join('')}
+    '<div class="cl"><div class="clh"><span>'+(NC[k]?esc(NC[k])+'<span class="cc">'+esc(k)+'</span>':esc(k||'Sense codi de client'))+'</span><small>'+n+' màq.</small></div>'
+    +[...g.entries()].sort((a,b)=>b[1]-a[1]).map(([kk,q])=>{const [mo,ty,mk,es]=kk.split('|');return'<div class="ml"><span class="q">'+q+'×</span><span>'+esc(mo||'Model desconegut')+'<small>'+esc(ty)+(mk?' · '+esc(mk):'')+(es?' <span class="tag">'+esc(es)+'</span>':'')+'</small></span></div>'}).join('')+'</div>').join('')}
 function showCP(cp,fly){const L2=GRP.get(cp)||[];const c=CPS.get(cp);
   if(SELCP&&MK.has(SELCP))MK.get(SELCP).setStyle({weight:1.5,color:'#fff'});SELCP=cp;if(MK.has(cp))MK.get(cp).setStyle({weight:4,color:'#0f172a'}).bringToFront();
   const cl=new Set(L2.map(r=>r.client)).size;
@@ -366,7 +445,7 @@ $('shx').onclick=()=>{if(SELCP&&MK.has(SELCP))MK.get(SELCP).setStyle({weight:1.5
 
 // ---- cercador (només els CP del tècnic) ----
 const q=$('q'),sug=$('sug');
-function search(){const v=nz(q.value);$('clr').style.display=q.value?'block':'none';if(!v){sug.style.display='none';return}
+function search(){const v=nz(q.value);$('clr').style.display=q.value?'flex':'none';if(!v){sug.style.display='none';return}
   const w=v.split(' ');
   const cr=[];if(NM.size&&v.length>=3){const seen=new Set();VR().forEach(r=>{const n=cname(r);if(!n)return;const key=r.cp+'|'+r.client;if(seen.has(key))return;const k=nz(n+' '+r.client);if(w.every(t=>k.includes(t))){seen.add(key);cr.push({cp:r.cp,n,c:r.client})}})}
   const crh=cr.slice(0,20).map(x=>'<button data-cp="'+x.cp+'"><b>'+x.cp+'</b><span>'+esc(x.n)+'<br><small style="margin:0">'+esc(pob(x.cp,GRP.get(x.cp)))+'</small></span></button>').join('');
@@ -375,7 +454,7 @@ function search(){const v=nz(q.value);$('clr').style.display=q.value?'block':'no
   sug.innerHTML=(r.length||crh)?crh+r.map(x=>'<button data-cp="'+x.cp+'"><b>'+x.cp+'</b><span>'+esc(x.p)+'</span><small>'+x.n+' màq.</small></button>').join(''):'<div class="emp">No tens cap màquina a «'+esc(q.value)+'».</div>';sug.style.display='block'}
 q.addEventListener('input',search);q.addEventListener('focus',search);
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=sug.querySelector('button');if(b)b.click()}});
-sug.addEventListener('click',e=>{const b=e.target.closest('button[data-cp]');if(!b)return;sug.style.display='none';q.blur();q.value=b.dataset.cp+' · '+pob(b.dataset.cp,GRP.get(b.dataset.cp));$('clr').style.display='block';showCP(b.dataset.cp,true)});
+sug.addEventListener('click',e=>{const b=e.target.closest('button[data-cp]');if(!b)return;sug.style.display='none';q.blur();q.value=b.dataset.cp+' · '+pob(b.dataset.cp,GRP.get(b.dataset.cp));$('clr').style.display='flex';showCP(b.dataset.cp,true)});
 $('clr').onclick=()=>{q.value='';search();q.focus()};
 $('loc').onclick=()=>{if(!navigator.geolocation){toast('Aquest dispositiu no permet saber la ubicació.');return}
   navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,ln=p.coords.longitude;let best=null,bd=1e9;
@@ -386,7 +465,7 @@ $('loc').onclick=()=>{if(!navigator.geolocation){toast('Aquest dispositiu no per
 // ---------------- El meu parc ----------------
 function bars(m,lim,id){const E=[...m.entries()].sort((a,b)=>b[1]-a[1]);const mx=E.length?E[0][1]:1;const all=E.length<=lim+1;
   const h=(all?E:E.slice(0,lim)).map(([k,n])=>'<div class="bar"><span>'+esc(k)+'</span><i><em style="width:'+Math.max(2,n/mx*100)+'%"></em></i><b>'+fmt(n)+'</b></div>').join('');
-  return h+(all?'':'<button class="more" type="button" data-more="'+id+'">Veure totes ('+E.length+') ›</button>')}
+  return h+(all?'':'<button class="more" type="button" data-more="'+id+'">Veure totes ('+E.length+')<svg class="i s"><use href="#i-cr"/></svg></button>')}
 const cnt=(rows,f)=>{const m=new Map();rows.forEach(r=>{const k=f(r);if(k)m.set(k,(m.get(k)||0)+1)});return m};
 let MORE={};
 function renderPark(){if(!DATA)return;const rows=VR();
@@ -399,7 +478,7 @@ function renderPark(){if(!DATA)return;const rows=VR();
   const v=nz($('pkq').value);
   const P=[...pobs.entries()].map(([p,L2])=>[p,L2.filter(([cp])=>!v||nz(cp+' '+p).includes(v)),L2.reduce((a,b)=>a+b[1].length,0)]).filter(x=>x[1].length).sort((a,b)=>b[2]-a[2]||a[0].localeCompare(b[0],'ca'));
   $('pkl').innerHTML=P.length?P.map(([p,L2,n])=>'<div class="pob"><div class="pobh"><span>'+esc(p)+'</span><small>'+fmt(n)+' màq.</small></div>'
-    +L2.sort((a,b)=>b[1].length-a[1].length||(a[0]<b[0]?-1:1)).map(([cp,R])=>{const t=cnt(R,r=>r.tipus);return'<button type="button" data-cp="'+cp+'"><b>'+cp+'</b><span>'+[...t].map(([k,n])=>k+' '+n).join(' · ')+'</span><i>'+R.length+'</i></button>'}).join('')+'</div>').join('')
+    +L2.sort((a,b)=>b[1].length-a[1].length||(a[0]<b[0]?-1:1)).map(([cp,R])=>{const t=cnt(R,r=>r.tipus);return'<button type="button" data-cp="'+cp+'"><b>'+cp+'</b><span>'+[...t].map(([k,n])=>k+' '+n).join(' · ')+'</span><i>'+R.length+'</i><svg class="i s"><use href="#i-cr"/></svg></button>'}).join('')+'</div>').join('')
     :'<div class="pemp">'+(rows.length?'Cap població coincideix amb la cerca.':'')+'</div>'}
 $('pkb').addEventListener('click',e=>{const m=e.target.closest('[data-more]');if(m){MORE[m.dataset.more]=1;renderPark();return}
   const b=e.target.closest('[data-cp]');if(b)detail(b.dataset.cp)});
@@ -412,7 +491,7 @@ $('detx').onclick=()=>$('det').classList.remove('on');
 
 // ---------------- Administrador: triar tècnic ----------------
 const tname=c=>NOMS[c]?NOMS[c]+' ('+c+')':'Tècnic '+c;
-function pillTxt(){const t=TSEL?tname(TSEL):'Tots els tècnics';$('tpn').textContent=t;$('pkt').innerHTML='👥 '+esc(t)+'<small>Canviar ›</small>';
+function pillTxt(){const t=TSEL?tname(TSEL):'Tots els tècnics';$('tpn').textContent=t;$('pkt').innerHTML='<svg class="i"><use href="#i-people"/></svg>'+esc(t)+'<small>Canviar<svg class="i s"><use href="#i-cr"/></svg></small>';
   if(S&&S.adm)$('pkn').textContent=TSEL?(NOMS[TSEL]||'Tècnic '+TSEL):'Tot el parc'}
 function tpList(){const v=nz($('tpq').value);const n=new Map();(DATA?DATA.rows:[]).forEach(r=>n.set(r.codi,(n.get(r.codi)||0)+1));
   const L2=[...n.keys()].map(c=>[c,tname(c),n.get(c)]).filter(x=>!v||nz(x[1]).includes(v)).sort((a,b)=>a[1].localeCompare(b[1],'ca'));
