@@ -85,7 +85,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <label for="lp">Contrasenya</label><input id="lp" name="password" type="password" autocomplete="current-password" required>
   <button class="go" type="submit">Entrar</button><div class="err" id="lerr"></div>
   <p style="margin:14px 0 0;font-size:13px">Si has oblidat la contrasenya, demana al teu gestor que te la restableixi.</p>
-  <p style="margin:8px 0 0;font-size:11px;color:#94a3b8;text-align:right">Versió 2.4 · 02/12</p>
+  <p style="margin:8px 0 0;font-size:11px;color:#94a3b8;text-align:right">Versió 2.5 · 02/12</p>
  </form>
  <form id="fpw" class="hide" autocomplete="off">
   <h1>Nova contrasenya</h1><p id="pwu" style="margin:0 0 6px;font-weight:600;color:var(--ink)"></p><p id="pwi">Per seguretat, canvia la contrasenya genèrica per una de teva. Mínim 6 caràcters.</p>
@@ -129,6 +129,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <nav id="nav"><button data-p="map" class="on" type="button"><b>🗺️</b>Mapa</button><button data-p="park" type="button"><b>📋</b>El meu parc</button><button data-p="acc" type="button"><b>👤</b>Compte</button></nav>
 <div id="toast"></div>
+<div id="ldg" class="hide" style="position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + var(--nav) + 16px);transform:translateX(-50%);z-index:1500;background:#fff;color:var(--ink);border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;box-shadow:0 4px 14px rgba(15,23,42,.25)">Carregant el parc…</div>
 
 <script src="leaflet.js"></script>
 <script>
@@ -185,20 +186,33 @@ $('pwb').onclick=()=>{const c=S?S.codi:'';ls.del('pt_ses');S=null;STARTED=false;
 let DATA=null,CPS=null,STARTED=false,NOMS={},TSEL='';   // TSEL: tècnic filtrat (només administrador; buit = tots)
 const VR=()=>!DATA?[]:(S&&S.adm&&TSEL?DATA.rows.filter(r=>r.codi===TSEL):DATA.rows);
 const TYO=['GD','GF','PP','3D'];
+// Descarrega el parc: la primera pàgina diu el total i la resta es demanen en paral·lel (molt més ràpid per a l'administrador).
+async function getJ(path,extra){for(let k=0;k<3;k++){const t=await token();
+  const r=await fetch(SB.url+'/rest/v1/'+path,{headers:Object.assign({apikey:SB.key,Authorization:'Bearer '+t},extra||{})});
+  if(r.status===401){S.exp=0;continue}
+  if(!r.ok){const tx=await r.text().catch(()=>'');throw new Error('Error '+r.status+' '+tx.slice(0,160))}
+  return [await r.json(),r]}throw new Error('401')}
 async function fetchParc(){
-  const out=[];const step=1000;
-  for(let off=0;;off+=step){
-    const t=await token();
-    const r=await fetch(SB.url+'/rest/v1/parc_tecnic?select=cp,poblacio,client,model,tipus,marca,especial,dt'+(S.adm?',codi':'')+'&order=cp.asc,client.asc,id.asc&limit='+step+'&offset='+off,{headers:{apikey:SB.key,Authorization:'Bearer '+t}});
-    if(r.status===401){S.exp=0;off-=step;if(fetchParc.r=(fetchParc.r||0)+1,fetchParc.r>2)throw new Error('401');continue}
-    if(!r.ok){const tx=await r.text().catch(()=>'');throw new Error('Error '+r.status+' '+tx.slice(0,160))}
-    const j=await r.json();out.push(...j);if(j.length<step)break}
-  fetchParc.r=0;
-  if(S.adm){try{const t=await token();const r=await fetch(SB.url+'/rest/v1/tecnics?select=codi,nom&order=nom.asc',{headers:{apikey:SB.key,Authorization:'Bearer '+t}});if(r.ok)NOMS=Object.fromEntries((await r.json()).map(x=>[x.codi,x.nom]))}catch(e){}}
-  return out}
+  const step=1000,cols='cp,client,model,tipus,marca,especial'+(S.adm?',codi':''),q=o=>'parc_tecnic?select='+cols+'&order=id.asc&limit='+step+'&offset='+o;
+  const [first,r0]=await getJ(q(0),{Prefer:'count=exact'});
+  const m=/\/(\d+)/.exec(r0.headers.get('content-range')||'');const tot=m?+m[1]:null;
+  let out=first.slice();
+  if(tot!==null){const offs=[];for(let o=step;o<tot;o+=step)offs.push(o);
+    const pages=new Array(offs.length);let k=0;
+    await Promise.all(Array.from({length:Math.min(6,offs.length)},async()=>{while(k<offs.length){const i=k++;pages[i]=(await getJ(q(offs[i])))[0];if(!STARTED)return;loadMsg(Math.round((i+2)/(offs.length+1)*100))}}));
+    pages.forEach(p=>{if(p)out.push(...p)})}
+  else if(first.length===step){for(let o=step;;o+=step){const [p]=await getJ(q(o));out.push(...p);if(p.length<step)break}}   // si no arriba el total, a l'antiga
+  let dt='';try{const [d]=await getJ('parc_tecnic?select=dt&limit=1');dt=d[0]?d[0].dt:''}catch(e){}
+  if(S.adm){try{const [n]=await getJ('tecnics?select=codi,nom&order=nom.asc');NOMS=Object.fromEntries(n.map(x=>[x.codi,x.nom]))}catch(e){}}
+  return {rows:out,dt}}
+// Còpia al mòbil en format compacte (columnes amb diccionari) perquè l'app s'obri a l'instant
+function pack(D){const C=['cp','client','model','tipus','marca','especial','codi'],o={t:D.t,dt:D.dt,noms:D.noms,n:D.rows.length,c:{}};
+  C.forEach(c=>{if(!D.rows.length||!(c in D.rows[0]))return;const u=[],ix=new Map(),a=new Array(D.rows.length);D.rows.forEach((r,i)=>{const v=r[c]??'';let k=ix.get(v);if(k===undefined){k=u.length;u.push(v);ix.set(v,k)}a[i]=k});o.c[c]=[u,a]});return o}
+function unpack(o){if(!o)return null;if(o.rows)return o;const rows=new Array(o.n);for(let i=0;i<o.n;i++){const r={};for(const c in o.c)r[c]=o.c[c][0][o.c[c][1][i]];rows[i]=r}return{t:o.t,dt:o.dt,noms:o.noms,rows}}
+function loadMsg(p){if(DATA)return;$('pkl').innerHTML='<div class="pemp">Carregant el parc… '+(p?p+'%':'')+'</div>';$('ldg').textContent='Carregant el parc… '+(p?p+'%':'');$('ldg').classList.remove('hide')}
 async function refresh(silent){
-  try{const rows=await fetchParc();DATA={t:Date.now(),rows,noms:NOMS};ls.set('pt_data_'+S.codi,DATA);render();if(!silent)toast('Dades actualitzades')}
-  catch(e){if(!S)return;if(!DATA){$('pkl').innerHTML='<div class="pemp">No s\'han pogut carregar les dades. Comprova la connexió i torna-ho a provar des de «Compte».<br><small>'+esc(e.message)+'</small></div>';toast('No s\'han pogut carregar les dades',4000)}
+  try{const f=await fetchParc();DATA={t:Date.now(),rows:f.rows,dt:f.dt,noms:NOMS};$('ldg').classList.add('hide');setTimeout(()=>ls.set('pt_data_'+S.codi,pack(DATA)),300);render();if(!silent)toast('Dades actualitzades')}
+  catch(e){if(!S)return;$('ldg').classList.add('hide');if(!DATA){$('pkl').innerHTML='<div class="pemp">No s\'han pogut carregar les dades. Comprova la connexió i torna-ho a provar des de «Compte».<br><small>'+esc(e.message)+'</small></div>';toast('No s\'han pogut carregar les dades',4000)}
     else if(!silent)toast(navigator.onLine?'No s\'ha pogut actualitzar':'Sense connexió: es mostren les últimes dades desades')}}
 
 const cname=r=>'';   // sense noms de client (no es guarden a cap servidor)
@@ -207,7 +221,7 @@ const cname=r=>'';   // sense noms de client (no es guarden a cap servidor)
 let map,LAY,PAGE='map';
 function start(){STARTED=true;
   $('an').textContent=S.nom||'—';$('ac').textContent=S.codi;$('pkn').textContent=S.nom||('Tècnic '+S.codi);
-  DATA=ls.get('pt_data_'+S.codi);if(DATA&&DATA.noms)NOMS=DATA.noms;$('tpill').classList.toggle('hide',!S.adm);$('pkt').classList.toggle('hide',!S.adm);
+  DATA=unpack(ls.get('pt_data_'+S.codi));if(!DATA)loadMsg(0);if(DATA&&DATA.noms)NOMS=DATA.noms;$('tpill').classList.toggle('hide',!S.adm);$('pkt').classList.toggle('hide',!S.adm);
   const go=()=>{render();refresh(true)};
   if(CPS)go();else fetch('cps.json').then(r=>r.json()).then(j=>{CPS=new Map(j.cp.map(o=>[o[0],o]));go()}).catch(()=>{CPS=new Map();go()})}
 
@@ -224,14 +238,15 @@ const rad=n=>{const z=map?map.getZoom():8;return Math.min(16,(z<9?4:z<11?6:z<13?
 function byCP(){const m=new Map();VR().forEach(r=>{if(!m.has(r.cp))m.set(r.cp,[]);m.get(r.cp).push(r)});return m}
 let GRP=new Map();
 function pob(cp,rows){return (CPS&&CPS.get(cp)?CPS.get(cp)[1]:'')||(rows&&rows[0]&&rows[0].poblacio)||''}
+const hasLL=c=>c&&c[2]!=null;
 
 function render(){
   if(!DATA){$('pkl').innerHTML='<div class="pemp">Carregant el teu parc…</div>';return}
   GRP=byCP();const rows=DATA.rows;pillTxt();
-  const dt=rows.length?rows[0].dt:'';$('pkdt').textContent=dt?'Dades del '+dt:'';$('ad').textContent=dt||'—';
+  const dt=DATA.dt||(rows.length?rows[0].dt:'')||'';$('pkdt').textContent=dt?'Dades del '+dt:'';$('ad').textContent=dt||'—';
   // ---- mapa ----
   initMap();LAY.clearLayers();MK.clear();const pts=[];
-  GRP.forEach((L2,cp)=>{const c=CPS.get(cp);if(!c)return;const n=L2.length;
+  GRP.forEach((L2,cp)=>{const c=CPS.get(cp);if(!hasLL(c))return;const n=L2.length;
     const m=L.circleMarker([c[2],c[3]],{radius:rad(n),weight:1.5,color:'#fff',fillColor:'#25698a',fillOpacity:.9});m.n=n;
     m.bindTooltip(cp+' · '+n+' màq.',{direction:'top'});m.on('click',()=>showCP(cp,false));m.addTo(LAY);MK.set(cp,m);pts.push([c[2],c[3]])});
   if(pts.length&&!FIT){FIT=true;map.fitBounds(pts,{padding:[50,50],maxZoom:12})}
@@ -250,7 +265,7 @@ function showCP(cp,fly){const L2=GRP.get(cp)||[];const c=CPS.get(cp);
   const cl=new Set(L2.map(r=>r.client)).size;
   $('shc').innerHTML='<h2>'+esc(cp)+'</h2><div class="pl">'+esc(pob(cp,L2))+' · '+L2.length+' màquines · '+cl+' client'+(cl===1?'':'s')+'</div>'+machines(L2);
   $('sheet').classList.add('on');$('sheet').scrollTop=0;
-  if(fly&&c)map.flyTo([c[2],c[3]],Math.max(map.getZoom(),13),{duration:.6})}
+  if(fly&&hasLL(c))map.flyTo([c[2],c[3]],Math.max(map.getZoom(),13),{duration:.6})}
 $('shx').onclick=()=>{if(SELCP&&MK.has(SELCP))MK.get(SELCP).setStyle({weight:1.5,color:'#fff'});SELCP=null;$('sheet').classList.remove('on')};
 
 // ---- cercador (només els CP del tècnic) ----
@@ -268,7 +283,7 @@ sug.addEventListener('click',e=>{const b=e.target.closest('button[data-cp]');if(
 $('clr').onclick=()=>{q.value='';search();q.focus()};
 $('loc').onclick=()=>{if(!navigator.geolocation){toast('Aquest dispositiu no permet saber la ubicació.');return}
   navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,ln=p.coords.longitude;let best=null,bd=1e9;
-    GRP.forEach((_,cp)=>{const c=CPS.get(cp);if(!c)return;const d=(c[2]-la)**2+((c[3]-ln)*Math.cos(la*Math.PI/180))**2;if(d<bd){bd=d;best=cp}});
+    GRP.forEach((_,cp)=>{const c=CPS.get(cp);if(!hasLL(c))return;const d=(c[2]-la)**2+((c[3]-ln)*Math.cos(la*Math.PI/180))**2;if(d<bd){bd=d;best=cp}});
     L.circleMarker([la,ln],{radius:8,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).addTo(map);map.flyTo([la,ln],13);if(best)setTimeout(()=>showCP(best,false),700)},
   ()=>toast('No s\'ha pogut obtenir la ubicació. Revisa els permisos.'),{enableHighAccuracy:true,timeout:10000})};
 
@@ -295,7 +310,7 @@ $('pkb').addEventListener('click',e=>{const m=e.target.closest('[data-more]');if
 $('pkq').addEventListener('input',renderPark);
 function detail(cp){const L2=GRP.get(cp)||[];$('dett').textContent=cp+' · '+pob(cp,L2);const cl=new Set(L2.map(r=>r.client)).size;
   $('dets').textContent=L2.length+' màquines · '+cl+' client'+(cl===1?'':'s');
-  $('detb').innerHTML=machines(L2)+(CPS.get(cp)?'<button class="btn" type="button" id="detm">Veure aquest CP al mapa</button>':'');$('det').classList.add('on');$('detb').scrollTop=0;
+  $('detb').innerHTML=machines(L2)+(hasLL(CPS.get(cp))?'<button class="btn" type="button" id="detm">Veure aquest CP al mapa</button>':'');$('det').classList.add('on');$('detb').scrollTop=0;
   const bm=$('detm');if(bm)bm.onclick=()=>{setPage('map');showCP(cp,true)}}
 $('detx').onclick=()=>$('det').classList.remove('on');
 
