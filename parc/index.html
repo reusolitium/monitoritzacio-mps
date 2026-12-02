@@ -85,7 +85,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <label for="lp">Contrasenya</label><input id="lp" name="password" type="password" autocomplete="current-password" required>
   <button class="go" type="submit">Entrar</button><div class="err" id="lerr"></div>
   <p style="margin:14px 0 0;font-size:13px">Si has oblidat la contrasenya, demana al teu gestor que te la restableixi.</p>
-  <p style="margin:8px 0 0;font-size:11px;color:#94a3b8;text-align:right">Versió 2.2 · 02/12</p>
+  <p style="margin:8px 0 0;font-size:11px;color:#94a3b8;text-align:right">Versió 2.3 · 02/12</p>
  </form>
  <form id="fpw" class="hide" autocomplete="off">
   <h1>Nova contrasenya</h1><p id="pwu" style="margin:0 0 6px;font-weight:600;color:var(--ink)"></p><p id="pwi">Per seguretat, canvia la contrasenya genèrica per una de teva. Mínim 6 caràcters.</p>
@@ -108,7 +108,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="page" id="park">
  <div class="ph"><h2 id="pkn">El meu parc</h2><div class="sub" id="pkdt"></div><button id="pkt" class="hide" type="button"></button><div class="kpis"><div><b id="k1">–</b><span>màquines</span></div><div><b id="k2">–</b><span>poblacions</span></div><div><b id="k3">–</b><span>codis postals</span></div></div></div>
  <div class="body" id="pkb">
-  <div class="card hide" id="kban" style="background:#fef3c7;color:#92400e;cursor:pointer;font-size:14px"></div>
   <div class="card"><h3>Per tipus</h3><div id="bty"></div></div>
   <div class="card"><h3>Per marca</h3><div id="bmk"></div></div>
   <div class="card hide" id="cesp"><h3>Clients especials</h3><div id="besp"></div></div>
@@ -122,9 +121,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="page" id="acc">
  <div class="ph"><h2>El meu compte</h2></div>
  <div class="body"><div class="card"><div class="row"><span>Nom</span><b id="an"></b></div><div class="row"><span>Codi de tècnic</span><b id="ac"></b></div><div class="row"><span>Dades del parc</span><b id="ad"></b></div></div>
-  <div class="card"><h3>Noms dels clients</h3><div id="kst" style="font-size:14px;color:var(--mut)"></div>
-   <form id="kfm" autocomplete="off"><input id="kin" type="password" placeholder="Clau d'equip" style="margin-top:10px;width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px"><button class="btn p" type="submit">Desar la clau</button></form>
-   <button class="btn hide" id="kforget" type="button">Treure la clau d'aquest mòbil</button></div>
   <button class="btn" id="bref" type="button">Actualitzar les dades</button>
   <button class="btn" id="bpw" type="button">Canviar la contrasenya</button>
   <button class="btn d" id="bout" type="button">Sortir</button>
@@ -160,7 +156,7 @@ async function token(){
   if(Date.now()<S.exp)return S.at;
   try{setSes(await authReq('token?grant_type=refresh_token',{refresh_token:S.rt}));return S.at}
   catch(e){if(e.status>=400&&e.status<500){logout(true)}throw e}}
-function logout(expired){ls.del('pt_ses');if(S)ls.del('pt_data_'+S.codi);S=null;DATA=null;FIT=false;MORE={};STARTED=false;TSEL='';NOMS={};ls.del('pt_key');CK=null;NM.clear();if(LAY)LAY.clearLayers();$('sheet').classList.remove('on');setPage('map');showAuth('log');if(expired)$('lerr').textContent='La sessió ha caducat. Torna a entrar.'}
+function logout(expired){ls.del('pt_ses');if(S)ls.del('pt_data_'+S.codi);S=null;DATA=null;FIT=false;MORE={};STARTED=false;TSEL='';NOMS={};NM.clear();if(LAY)LAY.clearLayers();$('sheet').classList.remove('on');setPage('map');showAuth('log');if(expired)$('lerr').textContent='La sessió ha caducat. Torna a entrar.'}
 
 function showAuth(m){$('auth').classList.toggle('hide',!m);$('flog').classList.toggle('hide',m!=='log');$('fpw').classList.toggle('hide',m!=='pw')}
 $('flog').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.go');$('lerr').textContent='';
@@ -177,7 +173,7 @@ $('fpw').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.
   b.disabled=true;b.textContent='Desant…';
   try{const t=await token();await authReq('user',{password:p1,data:{pw_ok:true}},'PUT',t);
     setSes(await authReq('token?grant_type=refresh_token',{refresh_token:S.rt}));S.pw=true;ls.set('pt_ses',S);
-    $('p1').value=$('p2').value='';showAuth(null);toast('Contrasenya desada');if(!STARTED)start()}
+    $('p1').value=$('p2').value='';showAuth(null);toast('Contrasenya desada');if(!STARTED)start();else refresh(true)}
   catch(err){$('perr').textContent=/different|diferent|same/i.test(err.message)?'Ha de ser diferent de l\'actual.':/weak|short|characters/i.test(err.message)?'La contrasenya és massa feble. Prova\'n una de més llarga.':'No s\'ha pogut desar: '+err.message}
   b.disabled=false;b.textContent='Desar'};
 $('pwx').onclick=()=>showAuth(null);
@@ -189,50 +185,40 @@ $('pwb').onclick=()=>{const c=S?S.codi:'';ls.del('pt_ses');S=null;STARTED=false;
 let DATA=null,CPS=null,STARTED=false,NOMS={},TSEL='';   // TSEL: tècnic filtrat (només administrador; buit = tots)
 const VR=()=>!DATA?[]:(S&&S.adm&&TSEL?DATA.rows.filter(r=>r.codi===TSEL):DATA.rows);
 const TYO=['GD','GF','PP','3D'];
-let NOCOL=false;   // si la taula encara no té la columna nom_client, es demana sense
 async function fetchParc(){
   const out=[];const step=1000;
   for(let off=0;;off+=step){
     const t=await token();
-    const r=await fetch(SB.url+'/rest/v1/parc_tecnic?select=cp,poblacio,client,'+(NOCOL?'':'nom_client,')+'model,tipus,marca,especial,dt'+(S.adm?',codi':'')+'&order=cp.asc,client.asc,id.asc&limit='+step+'&offset='+off,{headers:{apikey:SB.key,Authorization:'Bearer '+t}});
+    const r=await fetch(SB.url+'/rest/v1/parc_tecnic?select=cp,poblacio,client,model,tipus,marca,especial,dt'+(S.adm?',codi':'')+'&order=cp.asc,client.asc,id.asc&limit='+step+'&offset='+off,{headers:{apikey:SB.key,Authorization:'Bearer '+t}});
     if(r.status===401){S.exp=0;off-=step;if(fetchParc.r=(fetchParc.r||0)+1,fetchParc.r>2)throw new Error('401');continue}
-    if(!r.ok){const tx=await r.text().catch(()=>'');if(r.status===400&&!NOCOL&&/nom_client/.test(tx)){NOCOL=true;off-=step;out.length=0;continue}throw new Error('Error '+r.status+' '+tx.slice(0,160))}
+    if(!r.ok){const tx=await r.text().catch(()=>'');throw new Error('Error '+r.status+' '+tx.slice(0,160))}
     const j=await r.json();out.push(...j);if(j.length<step)break}
   fetchParc.r=0;
   if(S.adm){try{const t=await token();const r=await fetch(SB.url+'/rest/v1/tecnics?select=codi,nom&order=nom.asc',{headers:{apikey:SB.key,Authorization:'Bearer '+t}});if(r.ok)NOMS=Object.fromEntries((await r.json()).map(x=>[x.codi,x.nom]))}catch(e){}}
   return out}
 async function refresh(silent){
-  try{const rows=await fetchParc();DATA={t:Date.now(),rows,noms:NOMS};ls.set('pt_data_'+S.codi,DATA);await decAll();render();keyUI();if(!silent)toast('Dades actualitzades')}
+  try{const rows=await fetchParc();const nm=await fetchNoms().catch(()=>null);DATA={t:Date.now(),rows,noms:NOMS,nm:nm||[]};ls.set('pt_data_'+S.codi,DATA);loadNM();render();if(!silent)toast('Dades actualitzades')}
   catch(e){if(!S)return;if(!DATA){$('pkl').innerHTML='<div class="pemp">No s\'han pogut carregar les dades. Comprova la connexió i torna-ho a provar des de «Compte».<br><small>'+esc(e.message)+'</small></div>';toast('No s\'han pogut carregar les dades',4000)}
     else if(!silent)toast(navigator.onLine?'No s\'ha pogut actualitzar':'Sense connexió: es mostren les últimes dades desades')}}
 
-// ---------------- Noms dels clients (xifrats amb la clau d'equip; es desxifren només al mòbil) ----------------
-const SALT='67a03ac11a5dab8d138713c96285cb70',ITER=250000;
-let CK=null,KST='none';const NM=new Map();   // KST: none (sense clau) · ok · bad (clau incorrecta) · nodata
-const hexb=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
-async function deriveK(p){const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(p.normalize('NFC')),'PBKDF2',false,['deriveKey']);
-  return crypto.subtle.deriveKey({name:'PBKDF2',salt:hexb(SALT),iterations:ITER,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['decrypt'])}
-async function dec1(k,v){const u=Uint8Array.from(atob(v.slice(3)),c=>c.charCodeAt(0));return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12)))}
-async function decAll(){NM.clear();if(!DATA)return;const U=[...new Set(DATA.rows.map(r=>r.nom_client).filter(v=>v&&v.startsWith('v1:')))];
-  if(!U.length){KST='nodata';return}if(!CK){KST='none';return}
-  try{await dec1(CK,U[0])}catch(e){KST='bad';return}
-  for(let i=0;i<U.length;i+=200)await Promise.all(U.slice(i,i+200).map(v=>dec1(CK,v).then(t=>NM.set(v,t)).catch(()=>{})));KST='ok'}
-const cname=r=>r.nom_client?(NM.get(r.nom_client)||''):'';
-async function setKey(p){CK=p?await deriveK(p):null;await decAll();if(KST==='ok'||!p){p?ls.set('pt_key',p):ls.del('pt_key')}render();keyUI()}
-function keyUI(){const t={ok:'✅ Els noms dels clients es veuen correctament.',bad:'❌ La clau no és correcta: els noms no es poden llegir.',none:'Escriu la clau d\'equip per veure els noms dels clients.',nodata:'Les dades encara no porten noms de clients.'}[KST];
-  $('kst').textContent=t;$('kfm').classList.toggle('hide',KST==='ok'||KST==='nodata');$('kforget').classList.toggle('hide',KST!=='ok');
-  $('kban').classList.toggle('hide',!(KST==='none'||KST==='bad'));$('kban').innerHTML=(KST==='bad'?'La clau d\'equip desada no és correcta. ':'')+'Per veure els noms dels clients, escriu la clau d\'equip a <b>Compte</b> ›'}
-$('kfm').onsubmit=async e=>{e.preventDefault();const p=$('kin').value;if(!p)return;const b=e.target.querySelector('button');b.disabled=true;b.textContent='Comprovant…';
-  await setKey(p);b.disabled=false;b.textContent='Desar la clau';if(KST==='ok'){$('kin').value='';toast('Clau correcta: ja es veuen els noms')}else if(KST==='bad')toast('Clau incorrecta')};
-$('kforget').onclick=()=>{if(confirm('Vols treure la clau d\'equip d\'aquest mòbil? Deixaràs de veure els noms dels clients.'))setKey('')};
-$('kban').onclick=()=>setPage('acc');
+// ---------------- Noms dels clients ----------------
+// Els dona el servidor només si el compte ja ha canviat la contrasenya genèrica, i només dels clients del tècnic.
+const NM=new Map();
+const cname=r=>NM.get(r.client)||'';
+async function fetchNoms(){const out=[];const step=1000;
+  for(let off=0;;off+=step){const t=await token();
+    const r=await fetch(SB.url+'/rest/v1/noms_clients?select=client,nom&order=client.asc&limit='+step+'&offset='+off,{headers:{apikey:SB.key,Authorization:'Bearer '+t}});
+    if(!r.ok)return null;   // taula encara no creada: es mostren només els codis
+    const j=await r.json();out.push(...j);if(j.length<step)break}
+  return out.map(x=>[x.client,x.nom])}
+function loadNM(){NM.clear();((DATA&&DATA.nm)||[]).forEach(([c,n])=>NM.set(c,n))}
 
 // ---------------- Arrencada ----------------
 let map,LAY,PAGE='map';
 function start(){STARTED=true;
   $('an').textContent=S.nom||'—';$('ac').textContent=S.codi;$('pkn').textContent=S.nom||('Tècnic '+S.codi);
   DATA=ls.get('pt_data_'+S.codi);if(DATA&&DATA.noms)NOMS=DATA.noms;$('tpill').classList.toggle('hide',!S.adm);$('pkt').classList.toggle('hide',!S.adm);
-  const go=async()=>{const p=ls.get('pt_key');try{CK=p?await deriveK(p):null}catch(e){CK=null}await decAll();render();keyUI();refresh(true)};
+  const go=()=>{loadNM();render();refresh(true)};
   if(CPS)go();else fetch('cps.json').then(r=>r.json()).then(j=>{CPS=new Map(j.cp.map(o=>[o[0],o]));go()}).catch(()=>{CPS=new Map();go()})}
 
 function initMap(){if(map)return;
