@@ -87,11 +87,12 @@ button{font:inherit;color:inherit;cursor:pointer}
   <p style="margin:14px 0 0;font-size:13px">Si has oblidat la contrasenya, demana al teu gestor que te la restableixi.</p>
  </form>
  <form id="fpw" class="hide" autocomplete="off">
-  <h1>Nova contrasenya</h1><p id="pwi">Per seguretat, canvia la contrasenya genèrica per una de teva. Mínim 6 caràcters.</p>
+  <h1>Nova contrasenya</h1><p id="pwu" style="margin:0 0 6px;font-weight:600;color:var(--ink)"></p><p id="pwi">Per seguretat, canvia la contrasenya genèrica per una de teva. Mínim 6 caràcters.</p>
   <label for="p1">Nova contrasenya</label><input id="p1" type="password" autocomplete="new-password" minlength="6" required>
   <label for="p2">Repeteix-la</label><input id="p2" type="password" autocomplete="new-password" minlength="6" required>
   <button class="go" type="submit">Desar</button><div class="err" id="perr"></div>
   <button class="lnk hide" type="button" id="pwx">Cancel·lar</button>
+  <button class="lnk hide" type="button" id="pwb">‹ Tornar enrere (m'he equivocat de codi)</button>
  </form>
 </div>
 
@@ -162,7 +163,7 @@ $('flog').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('
   b.disabled=true;b.textContent='Entrant…';
   try{setSes(await authReq('token?grant_type=password',{email:codi.toLowerCase()+SB.dom,password:pw}));$('lp').value='';
     if(!S.codi){$('lerr').textContent='Aquest compte no té cap codi de tècnic assignat. Parla amb el teu gestor.';ls.del('pt_ses');S=null}
-    else if(!S.pw){showAuth('pw');$('pwx').classList.add('hide')}else{showAuth(null);start()}}
+    else if(!S.pw){forcePw()}else{showAuth(null);start()}}
   catch(err){$('lerr').textContent=err.status===400||err.status===401?'Codi o contrasenya incorrectes.':(navigator.onLine?'No s\'ha pogut entrar: '+err.message:'No hi ha connexió a internet.')}
   b.disabled=false;b.textContent='Entrar'};
 $('fpw').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.go'),p1=$('p1').value,p2=$('p2').value;$('perr').textContent='';
@@ -175,6 +176,9 @@ $('fpw').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.
   catch(err){$('perr').textContent=/different|diferent|same/i.test(err.message)?'Ha de ser diferent de l\'actual.':/weak|short|characters/i.test(err.message)?'La contrasenya és massa feble. Prova\'n una de més llarga.':'No s\'ha pogut desar: '+err.message}
   b.disabled=false;b.textContent='Desar'};
 $('pwx').onclick=()=>showAuth(null);
+function forcePw(){$('pwu').textContent='Has entrat com: '+(S.nom?S.nom+' · ':'')+'codi '+S.codi;$('pwi').textContent='Per seguretat, canvia la contrasenya genèrica per una de teva. Mínim 6 caràcters.';
+  $('pwx').classList.add('hide');$('pwb').classList.remove('hide');$('p1').value=$('p2').value='';$('perr').textContent='';showAuth('pw')}
+$('pwb').onclick=()=>{const c=S?S.codi:'';ls.del('pt_ses');S=null;STARTED=false;$('p1').value=$('p2').value='';showAuth('log');$('lerr').textContent='';$('lc').value=c;$('lp').value='';$('lc').focus();$('lc').select()};
 
 // ---------------- Dades del parc (només les del tècnic: ho filtra el servidor) ----------------
 let DATA=null,CPS=null,STARTED=false,NOMS={},TSEL='';   // TSEL: tècnic filtrat (només administrador; buit = tots)
@@ -301,7 +305,7 @@ $('tpl').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b
 
 // ---------------- Compte ----------------
 $('bref').onclick=()=>{toast('Actualitzant…',1500);refresh(false)};
-$('bpw').onclick=()=>{$('pwi').textContent='Escriu la nova contrasenya (mínim 6 caràcters).';$('pwx').classList.remove('hide');showAuth('pw')};
+$('bpw').onclick=()=>{$('pwb').classList.add('hide');$('pwu').textContent='';$('pwi').textContent='Escriu la nova contrasenya (mínim 6 caràcters).';$('pwx').classList.remove('hide');showAuth('pw')};
 $('bout').onclick=()=>{if(confirm('Vols sortir? Hauràs de tornar a entrar amb el codi i la contrasenya.'))logout(false)};
 
 // ---------------- Navegació ----------------
@@ -310,7 +314,7 @@ function setPage(p){PAGE=p;document.querySelectorAll('#nav button').forEach(b=>b
   if(p==='map'&&map)setTimeout(()=>map.invalidateSize(),50)}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>setPage(b.dataset.p));
 
-if(S&&S.codi){if(S.pw){showAuth(null);start()}else{showAuth('pw');$('pwx').classList.add('hide')}}else showAuth('log');
+if(S&&S.codi){if(S.pw){showAuth(null);start()}else forcePw()}else showAuth('log');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script></body></html>
