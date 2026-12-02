@@ -85,10 +85,11 @@ button{font:inherit;color:inherit;cursor:pointer}
   <label for="lp">Contrasenya</label><input id="lp" name="password" type="password" autocomplete="current-password" required>
   <button class="go" type="submit">Entrar</button><div class="err" id="lerr"></div>
   <p style="margin:14px 0 0;font-size:13px">Si has oblidat la contrasenya, demana al teu gestor que te la restableixi.</p>
-  <p style="margin:8px 0 0;font-size:11px;color:#94a3b8;text-align:right">Versió 2.5 · 02/12</p>
+  <p style="margin:8px 0 0;font-size:11px;color:#94a3b8;text-align:right">Versió 3.0 · 02/12</p>
  </form>
  <form id="fpw" class="hide" autocomplete="off">
   <h1>Nova contrasenya</h1><p id="pwu" style="margin:0 0 6px;font-weight:600;color:var(--ink)"></p><p id="pwi">Per seguretat, canvia la contrasenya genèrica per una de teva. Mínim 6 caràcters.</p>
+  <div id="p0w" class="hide"><label for="p0">Contrasenya actual</label><input id="p0" type="password" autocomplete="current-password"></div>
   <label for="p1">Nova contrasenya</label><input id="p1" type="password" autocomplete="new-password" minlength="6" required>
   <label for="p2">Repeteix-la</label><input id="p2" type="password" autocomplete="new-password" minlength="6" required>
   <button class="go" type="submit">Desar</button><div class="err" id="perr"></div>
@@ -99,7 +100,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <!-- ===== Mapa ===== -->
 <div id="map"></div>
-<div id="top"><div id="sb"><span aria-hidden="true">🔎</span>&nbsp;<input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Els teus codis postals o poblacions"><button id="clr" aria-label="Esborrar">×</button></div><div id="sug"></div><button id="tpill" class="hide" type="button">👥 <span id="tpn">Tots els tècnics</span></button></div>
+<div id="top"><div id="sb"><span aria-hidden="true">🔎</span>&nbsp;<input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Codi postal, població o client"><button id="clr" aria-label="Esborrar">×</button></div><div id="sug"></div><button id="tpill" class="hide" type="button">👥 <span id="tpn">Tots els tècnics</span></button></div>
 <div id="tp"><div id="tph"><h3>Tria un tècnic</h3><button id="tpx" aria-label="Tancar">×</button></div><input id="tpq" type="text" placeholder="Cerca pel nom o el codi…" autocomplete="off"><div id="tpl"></div></div>
 <button id="loc" aria-label="On sóc">📍</button>
 <div id="sheet"><div class="grab"></div><button class="x" id="shx" aria-label="Tancar">×</button><div id="shc"></div></div>
@@ -121,6 +122,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="page" id="acc">
  <div class="ph"><h2>El meu compte</h2></div>
  <div class="body"><div class="card"><div class="row"><span>Nom</span><b id="an"></b></div><div class="row"><span>Codi de tècnic</span><b id="ac"></b></div><div class="row"><span>Dades del parc</span><b id="ad"></b></div></div>
+  <div class="card"><h3>Noms dels clients</h3><div id="nst" style="font-size:14px;color:var(--mut)"></div>
+   <form id="nfm" class="hide" autocomplete="off"><input id="npw" type="password" autocomplete="current-password" placeholder="La teva contrasenya" style="margin-top:10px;width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px"><button class="btn p" type="submit">Activar</button></form></div>
+  <div class="card hide" id="xcard"><h3>Xifrar els noms dels clients</h3><div style="font-size:14px;color:var(--mut)">Tria l'Excel de Navision (columnes «Nº cliente» i «Nombre») o un CSV amb «client» i «nom». Els noms es xifren en aquest dispositiu per a cada tècnic i a Supabase només hi arriba el text xifrat. El fitxer no es puja enlloc.</div>
+   <input id="xfile" type="file" accept=".xlsx,.xls,.csv" style="margin-top:10px;width:100%"><button class="btn p" id="xbtn" type="button">Xifrar i pujar els noms</button><div id="xlog" style="margin-top:10px;font-size:14px"></div></div>
   <button class="btn" id="bref" type="button">Actualitzar les dades</button>
   <button class="btn" id="bpw" type="button">Canviar la contrasenya</button>
   <button class="btn d" id="bout" type="button">Sortir</button>
@@ -157,28 +162,31 @@ async function token(){
   if(Date.now()<S.exp)return S.at;
   try{setSes(await authReq('token?grant_type=refresh_token',{refresh_token:S.rt}));return S.at}
   catch(e){if(e.status>=400&&e.status<500){logout(true)}throw e}}
-function logout(expired){ls.del('pt_ses');if(S)ls.del('pt_data_'+S.codi);S=null;DATA=null;FIT=false;MORE={};STARTED=false;TSEL='';NOMS={};if(LAY)LAY.clearLayers();$('sheet').classList.remove('on');setPage('map');showAuth('log');if(expired)$('lerr').textContent='La sessió ha caducat. Torna a entrar.'}
+function logout(expired){if(S)keyDel(S.codi);NM.clear();ls.del('pt_ses');if(S)ls.del('pt_data_'+S.codi);S=null;DATA=null;FIT=false;MORE={};STARTED=false;TSEL='';NOMS={};if(LAY)LAY.clearLayers();$('sheet').classList.remove('on');setPage('map');showAuth('log');if(expired)$('lerr').textContent='La sessió ha caducat. Torna a entrar.'}
 
 function showAuth(m){$('auth').classList.toggle('hide',!m);$('flog').classList.toggle('hide',m!=='log');$('fpw').classList.toggle('hide',m!=='pw')}
+let LPW='';   // contrasenya d'entrada, només en memòria fins al canvi obligatori
 $('flog').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.go');$('lerr').textContent='';
   const codi=$('lc').value.trim().toUpperCase().replace(/\s+/g,''),pw=$('lp').value;if(!codi||!pw)return;
   b.disabled=true;b.textContent='Entrant…';
   try{setSes(await authReq('token?grant_type=password',{email:codi.toLowerCase()+SB.dom,password:pw}));$('lp').value='';
     if(!S.codi){$('lerr').textContent='Aquest compte no té cap codi de tècnic assignat. Parla amb el teu gestor.';ls.del('pt_ses');S=null}
-    else if(!S.pw){forcePw()}else{showAuth(null);start()}}
+    else if(!S.pw){LPW=pw;forcePw()}else{b.textContent='Obrint…';await unlockKeys(pw);showAuth(null);start()}}
   catch(err){$('lerr').textContent=err.status===400||err.status===401?'Codi o contrasenya incorrectes.':(navigator.onLine?'No s\'ha pogut entrar: '+err.message:'No hi ha connexió a internet.')}
   b.disabled=false;b.textContent='Entrar'};
 $('fpw').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.go'),p1=$('p1').value,p2=$('p2').value;$('perr').textContent='';
   if(p1.length<6){$('perr').textContent='Ha de tenir com a mínim 6 caràcters.';return}
   if(p1!==p2){$('perr').textContent='Les dues contrasenyes no coincideixen.';return}
+  const vol=!$('p0w').classList.contains('hide'),p0=$('p0').value;if(vol&&!p0){$('perr').textContent='Escriu la contrasenya actual.';return}
   b.disabled=true;b.textContent='Desant…';
-  try{const t=await token();await authReq('user',{password:p1,data:{pw_ok:true}},'PUT',t);
+  try{if(vol){try{setSes(await authReq('token?grant_type=password',{email:S.codi.toLowerCase()+SB.dom,password:p0}))}catch(x){if(x.status===400)throw new Error('La contrasenya actual no és correcta.');throw x}}
+    const t=await token();await authReq('user',{password:p1,data:{pw_ok:true}},'PUT',t);await rekey(vol?p0:LPW,p1);LPW='';$('p0').value='';
     setSes(await authReq('token?grant_type=refresh_token',{refresh_token:S.rt}));S.pw=true;ls.set('pt_ses',S);
     $('p1').value=$('p2').value='';showAuth(null);toast('Contrasenya desada');if(!STARTED)start();else refresh(true)}
-  catch(err){$('perr').textContent=/different|diferent|same/i.test(err.message)?'Ha de ser diferent de l\'actual.':/weak|short|characters/i.test(err.message)?'La contrasenya és massa feble. Prova\'n una de més llarga.':'No s\'ha pogut desar: '+err.message}
+  catch(err){$('perr').textContent=/actual no és/.test(err.message)?err.message:/different|diferent|same/i.test(err.message)?'Ha de ser diferent de l\'actual.':/weak|short|characters/i.test(err.message)?'La contrasenya és massa feble. Prova\'n una de més llarga.':'No s\'ha pogut desar: '+err.message}
   b.disabled=false;b.textContent='Desar'};
 $('pwx').onclick=()=>showAuth(null);
-function forcePw(){$('pwu').textContent='Has entrat com: '+(S.nom?S.nom+' · ':'')+'codi '+S.codi;$('pwi').textContent='Per seguretat, canvia la contrasenya genèrica per una de teva. Mínim 6 caràcters.';
+function forcePw(){$('p0w').classList.add('hide');$('pwu').textContent='Has entrat com: '+(S.nom?S.nom+' · ':'')+'codi '+S.codi;$('pwi').textContent='Per seguretat, canvia la contrasenya genèrica per una de teva. Mínim 6 caràcters.';
   $('pwx').classList.add('hide');$('pwb').classList.remove('hide');$('p1').value=$('p2').value='';$('perr').textContent='';showAuth('pw')}
 $('pwb').onclick=()=>{const c=S?S.codi:'';ls.del('pt_ses');S=null;STARTED=false;$('p1').value=$('p2').value='';showAuth('log');$('lerr').textContent='';$('lc').value=c;$('lp').value='';$('lc').focus();$('lc').select()};
 
@@ -206,23 +214,107 @@ async function fetchParc(){
   if(S.adm){try{const [n]=await getJ('tecnics?select=codi,nom&order=nom.asc');NOMS=Object.fromEntries(n.map(x=>[x.codi,x.nom]))}catch(e){}}
   return {rows:out,dt}}
 // Còpia al mòbil en format compacte (columnes amb diccionari) perquè l'app s'obri a l'instant
-function pack(D){const C=['cp','client','model','tipus','marca','especial','codi'],o={t:D.t,dt:D.dt,noms:D.noms,n:D.rows.length,c:{}};
+function pack(D){const C=['cp','client','model','tipus','marca','especial','codi'],o={t:D.t,dt:D.dt,noms:D.noms,nx:D.nx,n:D.rows.length,c:{}};
   C.forEach(c=>{if(!D.rows.length||!(c in D.rows[0]))return;const u=[],ix=new Map(),a=new Array(D.rows.length);D.rows.forEach((r,i)=>{const v=r[c]??'';let k=ix.get(v);if(k===undefined){k=u.length;u.push(v);ix.set(v,k)}a[i]=k});o.c[c]=[u,a]});return o}
-function unpack(o){if(!o)return null;if(o.rows)return o;const rows=new Array(o.n);for(let i=0;i<o.n;i++){const r={};for(const c in o.c)r[c]=o.c[c][0][o.c[c][1][i]];rows[i]=r}return{t:o.t,dt:o.dt,noms:o.noms,rows}}
+function unpack(o){if(!o)return null;if(o.rows)return o;const rows=new Array(o.n);for(let i=0;i<o.n;i++){const r={};for(const c in o.c)r[c]=o.c[c][0][o.c[c][1][i]];rows[i]=r}return{t:o.t,dt:o.dt,noms:o.noms,nx:o.nx,rows}}
 function loadMsg(p){if(DATA)return;$('pkl').innerHTML='<div class="pemp">Carregant el parc… '+(p?p+'%':'')+'</div>';$('ldg').textContent='Carregant el parc… '+(p?p+'%':'');$('ldg').classList.remove('hide')}
 async function refresh(silent){
-  try{const f=await fetchParc();DATA={t:Date.now(),rows:f.rows,dt:f.dt,noms:NOMS};$('ldg').classList.add('hide');setTimeout(()=>ls.set('pt_data_'+S.codi,pack(DATA)),300);render();if(!silent)toast('Dades actualitzades')}
+  try{const f=await fetchParc();const nx=await fetchNames();DATA={t:Date.now(),rows:f.rows,dt:f.dt,noms:NOMS,nx:nx||(DATA&&DATA.nx)||null};await decNames();namesUI();$('ldg').classList.add('hide');setTimeout(()=>ls.set('pt_data_'+S.codi,pack(DATA)),300);render();if(!silent)toast('Dades actualitzades')}
   catch(e){if(!S)return;$('ldg').classList.add('hide');if(!DATA){$('pkl').innerHTML='<div class="pemp">No s\'han pogut carregar les dades. Comprova la connexió i torna-ho a provar des de «Compte».<br><small>'+esc(e.message)+'</small></div>';toast('No s\'han pogut carregar les dades',4000)}
     else if(!silent)toast(navigator.onLine?'No s\'ha pogut actualitzar':'Sense connexió: es mostren les últimes dades desades')}}
 
-const cname=r=>'';   // sense noms de client (no es guarden a cap servidor)
+// ---------------- Noms dels clients: xifrats amb una clau PER TÈCNIC ----------------
+// · Cada tècnic té un parell de claus. La privada es desa a Supabase xifrada amb la SEVA contrasenya
+//   (ni Supabase ni l'administrador la poden obrir) i al mòbil com a clau no exportable.
+// · L'administrador xifra els noms de cada tècnic amb una clau de contingut que només pot obrir la clau privada d'aquell tècnic.
+const ITER=200000;const NM=new Map();let NST='none';   // none · ok · pending (esperant el gestor) · locked (cal la contrasenya) · nodata
+const cname=r=>NM.get(r.client)||'';
+const enc8=s=>new TextEncoder().encode(s),u2b=u=>{let s='';new Uint8Array(u).forEach(c=>s+=String.fromCharCode(c));return btoa(s)},b2u=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+const CS=crypto.subtle;
+async function kek(pw,salt){const b=await CS.importKey('raw',enc8(pw.normalize('NFC')),'PBKDF2',false,['deriveKey']);return CS.deriveKey({name:'PBKDF2',salt:b2u(salt),iterations:ITER,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function aesEnc(k,data){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await CS.encrypt({name:'AES-GCM',iv},k,data));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return u2b(o)}
+async function aesDec(k,b){const u=b2u(b);return CS.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12))}
+async function pubId(pub){const h=new Uint8Array(await CS.digest('SHA-256',enc8(pub)));return [...h.slice(0,8)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const RSA={name:'RSA-OAEP',hash:'SHA-256'};
+// --- IndexedDB: la clau privada oberta es desa al mòbil com a objecte NO exportable ---
+function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open('parc-claus',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
+async function idbDo(mode,f){const db=await idb();return new Promise((ok,ko)=>{const tx=db.transaction('k',mode);const r=f(tx.objectStore('k'));tx.oncomplete=()=>ok(r&&r.result);tx.onerror=()=>ko(tx.error)})}
+const keyGet=c=>idbDo('readonly',s=>s.get(c)).catch(()=>null),keyPut=(c,v)=>idbDo('readwrite',s=>s.put(v,c)).catch(()=>{}),keyDel=c=>idbDo('readwrite',s=>s.delete(c)).catch(()=>{});
+async function rest(path,opt){const t=await token();const r=await fetch(SB.url+'/rest/v1/'+path,Object.assign({},opt,{headers:Object.assign({apikey:SB.key,Authorization:'Bearer '+t,'Content-Type':'application/json'},(opt||{}).headers||{})}));
+  if(!r.ok){const tx=await r.text().catch(()=>'');throw new Error('Error '+r.status+' '+tx.slice(0,160))}const tx=await r.text();return tx?JSON.parse(tx):null}
+async function myRow(){const j=await rest('claus_tecnic?select=pub,priv,salt,iter&codi=eq.'+encodeURIComponent(S.codi));return j&&j[0]}
+async function openPriv(row,pw){const pk=await aesDec(await kek(pw,row.salt),row.priv);return pk}   // bytes pkcs8 (només en memòria un moment)
+async function savePriv(pk8,pub,pw){const salt=u2b(crypto.getRandomValues(new Uint8Array(16)));const priv=await aesEnc(await kek(pw,salt),pk8);
+  await rest('claus_tecnic?on_conflict=codi',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{codi:S.codi,pub,priv,salt,iter:ITER}])});
+  const k=await CS.importKey('pkcs8',pk8,RSA,false,['decrypt']);await keyPut(S.codi,{priv:k,pid:await pubId(pub)})}
+async function newKeys(pw){const kp=await CS.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
+  const pub=u2b(await CS.exportKey('spki',kp.publicKey)),pk8=await CS.exportKey('pkcs8',kp.privateKey);await savePriv(pk8,pub,pw)}
+// En entrar amb la contrasenya pròpia: obre la clau (o la crea si encara no en té)
+async function unlockKeys(pw){try{const row=await myRow();
+  if(row){try{const pk8=await openPriv(row,pw);const k=await CS.importKey('pkcs8',pk8,RSA,false,['decrypt']);await keyPut(S.codi,{priv:k,pid:await pubId(row.pub)});return}catch(e){}}
+  await newKeys(pw)}catch(e){console.warn('claus',e)}}
+// En canviar la contrasenya: es torna a xifrar la mateixa clau amb la nova (si s'ha pogut obrir amb l'antiga); si no, se'n crea una de nova
+async function rekey(oldPw,newPw){try{const row=await myRow();
+  if(row&&oldPw){try{const pk8=await openPriv(row,oldPw);await savePriv(pk8,row.pub,newPw);return}catch(e){}}
+  await newKeys(newPw)}catch(e){console.warn('claus',e)}}
+// --- Noms: es descarreguen xifrats i es desxifren al mòbil ---
+async function fetchNames(){try{const cc=await rest('claus_contingut?select=clau,pub_id&codi=eq.'+encodeURIComponent(S.codi));const rows=[];
+  for(let off=0;;off+=1000){const p=await rest('noms_xifrats?select=client,nom&codi=eq.'+encodeURIComponent(S.codi)+'&order=client.asc&limit=1000&offset='+off);rows.push(...p);if(p.length<1000)break}
+  return {cc:cc&&cc[0]||null,rows:rows.map(r=>[r.client,r.nom])}}catch(e){return null}}
+async function decNames(){NM.clear();const nx=DATA&&DATA.nx;const k=await keyGet(S.codi);
+  if(!nx||!nx.cc){NST=k?'pending':'locked';return}
+  if(!k){NST='locked';return}if(k.pid!==nx.cc.pub_id){NST='pending';return}
+  try{const raw=await CS.decrypt(RSA,k.priv,b2u(nx.cc.clau));const ak=await CS.importKey('raw',raw,'AES-GCM',false,['decrypt']);const td=new TextDecoder();
+    for(let i=0;i<nx.rows.length;i+=300)await Promise.all(nx.rows.slice(i,i+300).map(([c,n])=>aesDec(ak,n).then(b=>NM.set(c,td.decode(b))).catch(()=>{})));NST='ok'}
+  catch(e){NST='pending'}}
+function namesUI(){const n=NM.size;
+  const t={ok:'✅ Es veuen els noms de '+fmt(n)+' clients.',pending:'🔑 La teva clau ja està creada. Els noms apareixeran quan el gestor els actualitzi.',locked:'Per veure els noms dels clients, escriu la teva contrasenya (només cal un cop en aquest mòbil).',none:''}[NST]||'';
+  $('nst').textContent=t;$('nfm').classList.toggle('hide',NST!=='locked')}
+$('nfm').onsubmit=async e=>{e.preventDefault();const pw=$('npw').value,b=e.target.querySelector('button');if(!pw)return;b.disabled=true;b.textContent='Comprovant…';
+  try{setSes(await authReq('token?grant_type=password',{email:S.codi.toLowerCase()+SB.dom,password:pw}));$('npw').value='';await unlockKeys(pw);await decNames();render();namesUI();toast(NST==='ok'?'Noms activats':'Clau preparada')}
+  catch(err){toast(err.status===400?'Contrasenya incorrecta':'No s\'ha pogut comprovar: '+err.message)}
+  b.disabled=false;b.textContent='Activar'};
+
+// ---------------- Administrador: xifrar i pujar els noms per a cada tècnic ----------------
+function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='xlsx.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+async function readNames(f){const M=new Map();const key=s=>nz(s).replace(/ /g,'');
+  let rows;if(/\.csv$/i.test(f.name)){const tx=await f.text();await loadXLSX();rows=XLSX.utils.sheet_to_json(XLSX.read(tx,{type:'string'}).Sheets[XLSX.read(tx,{type:'string'}).SheetNames[0]],{defval:''})}
+  else{await loadXLSX();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});rows=[];wb.SheetNames.forEach(n=>rows.push(...XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:''})))}
+  if(!rows.length)throw new Error('El fitxer és buit');const H=Object.keys(rows[0]);
+  const hc=H.find(h=>['client','nocliente','ncliente','nºcliente','codiclient'].includes(key(h)))||H.find(h=>/client/i.test(h)&&!/nom|name/i.test(h));
+  const hn=H.find(h=>['nom','nombre','nomclient','name'].includes(key(h)));
+  if(!hc||!hn)throw new Error('No trobo les columnes del codi de client i del nom (p. ex. «Nº cliente» i «Nombre»)');
+  rows.forEach(r=>{const c=String(r[hc]).trim(),n=String(r[hn]).trim();if(c&&n&&!M.has(c))M.set(c,n)});return M}
+async function encryptAll(file,log){
+  const M=await readNames(file);log('Fitxer llegit: '+fmt(M.size)+' clients amb nom.');
+  if(!DATA||!DATA.rows.length||!('codi' in DATA.rows[0]))throw new Error('Primer cal tenir carregat tot el parc');
+  const per=new Map();DATA.rows.forEach(r=>{if(!r.client)return;if(!per.has(r.codi))per.set(r.codi,new Set());per.get(r.codi).add(r.client)});
+  per.set('ADMIN',new Set(DATA.rows.map(r=>r.client).filter(Boolean)));
+  const keys=await rest('claus_tecnic?select=codi,pub');const K=new Map(keys.map(k=>[k.codi,k.pub]));
+  const fet=[],falten=[];let tot=0;
+  for(const [codi,set] of per){const pub=K.get(codi);if(!pub){if(NOMS[codi])falten.push(codi);continue}
+    const ak=await CS.generateKey({name:'AES-GCM',length:256},true,['encrypt']);const raw=await CS.exportKey('raw',ak);
+    const pk=await CS.importKey('spki',b2u(pub),RSA,false,['encrypt']);const clau=u2b(await CS.encrypt(RSA,pk,raw));
+    const rows=[];for(const c of set){const n=M.get(c);if(n)rows.push({codi,client:c,nom:await aesEnc(ak,enc8(n))})}
+    await rest('noms_xifrats?codi=eq.'+encodeURIComponent(codi),{method:'DELETE',headers:{Prefer:'return=minimal'}});
+    for(let i=0;i<rows.length;i+=1000)await rest('noms_xifrats',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(rows.slice(i,i+1000))});
+    await rest('claus_contingut?on_conflict=codi',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{codi,clau,pub_id:await pubId(pub),dt:new Date().toISOString()}])});
+    fet.push(codi);tot+=rows.length;log('Xifrats '+fet.length+' comptes ('+fmt(tot)+' noms)…')}
+  return {fet,falten,tot}}
+$('xbtn').onclick=async()=>{const f=$('xfile').files[0];if(!f){toast('Tria primer el fitxer amb els noms');return}const b=$('xbtn'),lg=$('xlog');b.disabled=true;
+  const log=t=>lg.textContent=t;
+  try{const r=await encryptAll(f,log);const fn=c=>NOMS[c]?NOMS[c]+' ('+c+')':c;
+    lg.innerHTML='✅ Fet: noms xifrats per a <b>'+r.fet.length+'</b> comptes ('+fmt(r.tot)+' noms). Supabase només en té el text xifrat.'
+      +(r.falten.length?'<br><br>⏳ Encara sense clau (no han entrat amb la seva contrasenya): <b>'+r.falten.length+'</b><br><small>'+r.falten.filter(c=>c!=='ADMIN').map(c=>esc(fn(c))).join(' · ')+'</small><br>Quan entrin, torna a fer aquest pas.':'');
+    $('xfile').value='';refresh(true)}
+  catch(e){lg.textContent='❌ '+e.message}b.disabled=false};
 
 // ---------------- Arrencada ----------------
 let map,LAY,PAGE='map';
 function start(){STARTED=true;
   $('an').textContent=S.nom||'—';$('ac').textContent=S.codi;$('pkn').textContent=S.nom||('Tècnic '+S.codi);
-  DATA=unpack(ls.get('pt_data_'+S.codi));if(!DATA)loadMsg(0);if(DATA&&DATA.noms)NOMS=DATA.noms;$('tpill').classList.toggle('hide',!S.adm);$('pkt').classList.toggle('hide',!S.adm);
-  const go=()=>{render();refresh(true)};
+  DATA=unpack(ls.get('pt_data_'+S.codi));if(!DATA)loadMsg(0);if(DATA&&DATA.noms)NOMS=DATA.noms;$('tpill').classList.toggle('hide',!S.adm);$('xcard').classList.toggle('hide',!S.adm);$('pkt').classList.toggle('hide',!S.adm);
+  const go=async()=>{await decNames().catch(()=>{});render();namesUI();refresh(true)};
   if(CPS)go();else fetch('cps.json').then(r=>r.json()).then(j=>{CPS=new Map(j.cp.map(o=>[o[0],o]));go()}).catch(()=>{CPS=new Map();go()})}
 
 function initMap(){if(map)return;
@@ -272,7 +364,7 @@ $('shx').onclick=()=>{if(SELCP&&MK.has(SELCP))MK.get(SELCP).setStyle({weight:1.5
 const q=$('q'),sug=$('sug');
 function search(){const v=nz(q.value);$('clr').style.display=q.value?'block':'none';if(!v){sug.style.display='none';return}
   const w=v.split(' ');
-  const cr=[];if(false){const seen=new Set();VR().forEach(r=>{const n=cname(r);if(!n)return;const key=r.cp+'|'+r.client;if(seen.has(key))return;const k=nz(n+' '+r.client);if(w.every(t=>k.includes(t))){seen.add(key);cr.push({cp:r.cp,n,c:r.client})}})}
+  const cr=[];if(NM.size&&v.length>=3){const seen=new Set();VR().forEach(r=>{const n=cname(r);if(!n)return;const key=r.cp+'|'+r.client;if(seen.has(key))return;const k=nz(n+' '+r.client);if(w.every(t=>k.includes(t))){seen.add(key);cr.push({cp:r.cp,n,c:r.client})}})}
   const crh=cr.slice(0,20).map(x=>'<button data-cp="'+x.cp+'"><b>'+x.cp+'</b><span>'+esc(x.n)+'<br><small style="margin:0">'+esc(pob(x.cp,GRP.get(x.cp)))+'</small></span></button>').join('');
   const r=[...GRP.keys()].map(cp=>({cp,p:pob(cp,GRP.get(cp)),n:GRP.get(cp).length})).filter(x=>{const k=nz(x.cp+' '+x.p);return w.every(t=>k.includes(t))})
     .sort((a,b)=>(a.cp.startsWith(v)?0:1)-(b.cp.startsWith(v)?0:1)||b.n-a.n).slice(0,30);
@@ -327,7 +419,7 @@ $('tpl').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b
 
 // ---------------- Compte ----------------
 $('bref').onclick=()=>{toast('Actualitzant…',1500);refresh(false)};
-$('bpw').onclick=()=>{$('pwb').classList.add('hide');$('pwu').textContent='';$('pwi').textContent='Escriu la nova contrasenya (mínim 6 caràcters).';$('pwx').classList.remove('hide');showAuth('pw')};
+$('bpw').onclick=()=>{$('p0w').classList.remove('hide');$('pwb').classList.add('hide');$('pwu').textContent='';$('pwi').textContent='Escriu la nova contrasenya (mínim 6 caràcters).';$('pwx').classList.remove('hide');showAuth('pw')};
 $('bout').onclick=()=>{if(confirm('Vols sortir? Hauràs de tornar a entrar amb el codi i la contrasenya.'))logout(false)};
 
 // ---------------- Navegació ----------------
