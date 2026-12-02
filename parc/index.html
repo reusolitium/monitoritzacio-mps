@@ -81,9 +81,9 @@ button{font:inherit;color:inherit;cursor:pointer}
   <p style="margin:14px 0 0;font-size:13px">Si has oblidat la contrasenya, demana al teu gestor que te la restableixi.</p>
  </form>
  <form id="fpw" class="hide" autocomplete="off">
-  <h1>Nova contrasenya</h1><p id="pwi">Per seguretat, canvia la contrasenya genèrica per una de teva. Mínim 8 caràcters.</p>
-  <label for="p1">Nova contrasenya</label><input id="p1" type="password" autocomplete="new-password" minlength="8" required>
-  <label for="p2">Repeteix-la</label><input id="p2" type="password" autocomplete="new-password" minlength="8" required>
+  <h1>Nova contrasenya</h1><p id="pwi">Per seguretat, canvia la contrasenya genèrica per una de teva. Mínim 6 caràcters.</p>
+  <label for="p1">Nova contrasenya</label><input id="p1" type="password" autocomplete="new-password" minlength="6" required>
+  <label for="p2">Repeteix-la</label><input id="p2" type="password" autocomplete="new-password" minlength="6" required>
   <button class="go" type="submit">Desar</button><div class="err" id="perr"></div>
   <button class="lnk hide" type="button" id="pwx">Cancel·lar</button>
  </form>
@@ -159,7 +159,7 @@ $('flog').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('
   catch(err){$('lerr').textContent=err.status===400||err.status===401?'Codi o contrasenya incorrectes.':(navigator.onLine?'No s\'ha pogut entrar: '+err.message:'No hi ha connexió a internet.')}
   b.disabled=false;b.textContent='Entrar'};
 $('fpw').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.go'),p1=$('p1').value,p2=$('p2').value;$('perr').textContent='';
-  if(p1.length<8){$('perr').textContent='Ha de tenir com a mínim 8 caràcters.';return}
+  if(p1.length<6){$('perr').textContent='Ha de tenir com a mínim 6 caràcters.';return}
   if(p1!==p2){$('perr').textContent='Les dues contrasenyes no coincideixen.';return}
   b.disabled=true;b.textContent='Desant…';
   try{const t=await token();await authReq('user',{password:p1,data:{pw_ok:true}},'PUT',t);
@@ -279,7 +279,7 @@ $('detx').onclick=()=>$('det').classList.remove('on');
 
 // ---------------- Compte ----------------
 $('bref').onclick=()=>{toast('Actualitzant…',1500);refresh(false)};
-$('bpw').onclick=()=>{$('pwi').textContent='Escriu la nova contrasenya (mínim 8 caràcters).';$('pwx').classList.remove('hide');showAuth('pw')};
+$('bpw').onclick=()=>{$('pwi').textContent='Escriu la nova contrasenya (mínim 6 caràcters).';$('pwx').classList.remove('hide');showAuth('pw')};
 $('bout').onclick=()=>{if(confirm('Vols sortir? Hauràs de tornar a entrar amb el codi i la contrasenya.'))logout(false)};
 
 // ---------------- Navegació ----------------
