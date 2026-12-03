@@ -121,6 +121,16 @@ svg.s{width:17px;height:17px}
 .stp{display:flex;align-items:center;gap:14px;background:var(--card);padding:13px 16px;border-top:.5px solid var(--sep);font-size:16px}.stp:first-child{border-radius:14px 14px 0 0;border-top:0}.stp:last-child{border-radius:0 0 14px 14px}
 .stp .n{width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
 .stp svg{color:var(--blue)}
+.hsl2{margin:0 0 6px 46px}
+.hsv{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px 8px 12px;margin-top:6px;border-radius:10px;background:var(--bg);font-size:13.5px}
+.hsv.al{background:#fdecea}.hsv .hsn{font-weight:600;min-width:74px}.hsv .hsd{flex:1;color:var(--mut)}.hsv.al .hsd b{color:var(--red)}.hsv .hsl{color:var(--mut);font-size:12px}.hsv svg{color:#c7c7cc}
+#bhist .hsv{margin:0;border-radius:0;background:none;border-top:.5px solid var(--sep);padding:11px 12px 11px 16px}#bhist .hsv:first-child{border-top:0}#bhist .hsv.al .hsn{color:var(--red)}
+#hst{position:fixed;inset:0;bottom:calc(env(safe-area-inset-bottom) + var(--nav));z-index:1500;background:var(--bg);display:none;flex-direction:column}#hst.on{display:flex}
+#hsth{display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top) + 8px) 8px 8px;border-bottom:.5px solid var(--sep)}#hstx{display:flex;align-items:center;color:var(--blue);font-size:17px;padding:6px 6px 6px 0}
+#hsth div{flex:1;text-align:center;padding-right:70px;min-width:0}#hsth b{display:block;font-size:17px}#hsth small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}.chip{background:var(--card);border-radius:999px;padding:5px 10px;font-size:13px;color:var(--ink)}.chip.al{background:var(--red);color:#fff;font-weight:600}.chip.c{background:rgba(37,105,138,.1);color:var(--blue)}
+.hav{background:var(--card);border-radius:14px;margin-top:12px;overflow:hidden}.havh{display:flex;align-items:baseline;gap:10px;padding:12px 16px 6px}.havh span{flex:1;color:var(--blue);font-weight:600}.havh small{color:var(--mut);font-size:12px}
+.hsym{padding:0 16px 8px;color:var(--mut);font-size:13.5px}.hac{padding:10px 16px;border-top:.5px solid var(--sep)}.hacm{font-size:12.5px;color:var(--mut);margin-bottom:3px}.hact{font-size:15px;white-space:pre-wrap}.mut{color:var(--mut)}
 </style></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -160,7 +170,7 @@ svg.s{width:17px;height:17px}
   <button class="go" type="submit">Entrar</button><div class="err" id="lerr"></div>
   <button class="inst hide" type="button"><svg class="i s"><use href="#i-dl"/></svg>Instal·lar l'app al mòbil</button>
   <p class="note">Si has oblidat la contrasenya, demana al teu gestor que te la restableixi.</p>
-  <p class="ver">Versió 3.5 · 03/12</p>
+  <p class="ver">Versió 4.0 · 03/12</p>
  </form>
  <form id="fpw" class="hide" autocomplete="off">
   <img class="logo" src="logo-solitium.png" alt="Grupo Solitium">
@@ -189,6 +199,7 @@ svg.s{width:17px;height:17px}
   <div class="lt"><h2 id="pkn">El meu parc</h2><div class="sub" id="pkdt"></div></div>
   <button id="pkt" class="hide" type="button"></button>
   <div class="kpis"><div><b id="k1">–</b><span>màquines</span></div><div><b id="k2">–</b><span>poblacions</span></div><div><b id="k3">–</b><span>codis postals</span></div></div>
+  <div id="chist" class="hide"><div class="sh">Màquines amb més avisos</div><div class="card" style="padding:0 0 0 0;overflow:hidden"><div id="bhist"></div></div></div>
   <div class="sh">Per tipus</div><div class="card"><div id="bty"></div></div>
   <div class="sh">Per marca</div><div class="card"><div id="bmk"></div></div>
   <div id="cesp" class="hide"><div class="sh">Clients especials</div><div class="card"><div id="besp"></div></div></div>
@@ -197,6 +208,8 @@ svg.s{width:17px;height:17px}
  </div>
  <div id="det"><div id="deth" class="glass"><button id="detx" aria-label="Tornar"><svg class="i"><use href="#i-cl"/></svg>Parc</button><div><b id="dett"></b><small id="dets"></small></div></div><div class="body" id="detb"></div></div>
 </div>
+
+<div id="hst"><div id="hsth" class="glass"><button id="hstx" aria-label="Tornar"><svg class="i"><use href="#i-cl"/></svg>Tornar</button><div><b id="hstt"></b><small id="hsts"></small></div></div><div class="body" id="hstb"></div></div>
 
 <!-- ===== Compte ===== -->
 <div class="page" id="acc">
@@ -211,7 +224,12 @@ svg.s{width:17px;height:17px}
    <div class="grp"><div class="stx" style="color:var(--mut);font-size:14px"><span>Tria l'Excel de Navision (columnes «Nº cliente» i «Nombre»). Els noms es xifren en aquest dispositiu per a cada tècnic; a Supabase només hi arriba el text xifrat.</span></div>
     <label class="file"><span class="ico g"><svg class="i"><use href="#i-doc"/></svg></span><span id="xfn">Triar el fitxer…</span><svg class="i s" style="color:#c7c7cc"><use href="#i-cr"/></svg><input id="xfile" type="file" accept=".xlsx,.xls,.csv"></label>
     <button class="row act" id="xbtn" type="button"><span class="ico b"><svg class="i"><use href="#i-shield"/></svg></span><span>Xifrar i pujar els noms</span></button>
-    <div id="xlog"></div></div></div>
+    <div id="xlog"></div></div>
+   <div class="sh">Historial d'avisos</div>
+   <div class="grp"><div class="stx" style="color:var(--mut);font-size:14px"><span id="hinfo">Puja l'exportació «Detalle acciones» (i, si vols, la de sol·licituds amb el símptoma).</span></div>
+    <label class="file"><span class="ico g"><svg class="i"><use href="#i-doc"/></svg></span><span id="hfn">Triar els fitxers…</span><svg class="i s" style="color:#c7c7cc"><use href="#i-cr"/></svg><input id="hfile" type="file" accept=".xlsx,.xls" multiple></label>
+    <button class="row act" id="hbtn" type="button"><span class="ico b"><svg class="i"><use href="#i-ref"/></svg></span><span>Pujar l'historial</span></button>
+    <div id="hlog" style="font-size:14px;padding:0 16px 12px"></div></div></div>
   <div class="sh">&nbsp;</div>
   <div class="grp">
    <button class="row act" id="bref" type="button"><span class="ico b"><svg class="i"><use href="#i-ref"/></svg></span><span>Actualitzar les dades</span></button>
@@ -295,7 +313,7 @@ async function getJ(path,extra){for(let k=0;k<3;k++){const t=await token();
   if(!r.ok){const tx=await r.text().catch(()=>'');throw new Error('Error '+r.status+' '+tx.slice(0,160))}
   return [await r.json(),r]}throw new Error('401')}
 async function fetchParc(){
-  const step=1000,cols='cp,client,model,tipus,marca,especial'+(S.adm?',codi':''),q=o=>'parc_tecnic?select='+cols+'&order=id.asc&limit='+step+'&offset='+o;
+  const step=1000,cols='cp,client,model,tipus,marca,especial,servei'+(S.adm?',codi':''),q=o=>'parc_tecnic?select='+cols+'&order=id.asc&limit='+step+'&offset='+o;
   const [first,r0]=await getJ(q(0),{Prefer:'count=exact'});
   const m=/\/(\d+)/.exec(r0.headers.get('content-range')||'');const tot=m?+m[1]:null;
   let out=first.slice();
@@ -308,12 +326,12 @@ async function fetchParc(){
   if(S.adm){try{const [n]=await getJ('tecnics?select=codi,nom&order=nom.asc');NOMS=Object.fromEntries(n.map(x=>[x.codi,x.nom]))}catch(e){}}
   return {rows:out,dt}}
 // Còpia al mòbil en format compacte (columnes amb diccionari) perquè l'app s'obri a l'instant
-function pack(D){const C=['cp','client','model','tipus','marca','especial','codi'],o={t:D.t,dt:D.dt,noms:D.noms,nx:D.nx,n:D.rows.length,c:{}};
+function pack(D){const C=['cp','client','model','tipus','marca','especial','codi','servei'],o={t:D.t,dt:D.dt,noms:D.noms,nx:D.nx,hm:D.hm,n:D.rows.length,c:{}};
   C.forEach(c=>{if(!D.rows.length||!(c in D.rows[0]))return;const u=[],ix=new Map(),a=new Array(D.rows.length);D.rows.forEach((r,i)=>{const v=r[c]??'';let k=ix.get(v);if(k===undefined){k=u.length;u.push(v);ix.set(v,k)}a[i]=k});o.c[c]=[u,a]});return o}
-function unpack(o){if(!o)return null;if(o.rows)return o;const rows=new Array(o.n);for(let i=0;i<o.n;i++){const r={};for(const c in o.c)r[c]=o.c[c][0][o.c[c][1][i]];rows[i]=r}return{t:o.t,dt:o.dt,noms:o.noms,nx:o.nx,rows}}
+function unpack(o){if(!o)return null;if(o.rows)return o;const rows=new Array(o.n);for(let i=0;i<o.n;i++){const r={};for(const c in o.c)r[c]=o.c[c][0][o.c[c][1][i]];rows[i]=r}return{t:o.t,dt:o.dt,noms:o.noms,nx:o.nx,hm:o.hm,rows}}
 function loadMsg(p){if(DATA)return;$('pkl').innerHTML='<div class="pemp">Carregant el parc'+(p?' · '+p+'%':'')+'…</div>';$('ldgt').textContent='Carregant el parc… '+(p?p+'%':'');$('ldg').classList.remove('hide')}
 async function refresh(silent){
-  try{const f=await fetchParc();const nx=await fetchNames();DATA={t:Date.now(),rows:f.rows,dt:f.dt,noms:NOMS,nx:nx||(DATA&&DATA.nx)||null};await decNames();namesUI();$('ldg').classList.add('hide');setTimeout(()=>ls.set('pt_data_'+S.codi,pack(DATA)),300);render();if(!silent)toast('Dades actualitzades')}
+  try{const f=await fetchParc();const nx=await fetchNames();const hm=await fetchHistMeta();DATA={t:Date.now(),rows:f.rows,dt:f.dt,noms:NOMS,nx:nx||(DATA&&DATA.nx)||null,hm:S.adm?null:(hm||(DATA&&DATA.hm)||null)};HM=hm||(DATA.hm)||HM;buildHS();await decNames();namesUI();$('ldg').classList.add('hide');setTimeout(()=>ls.set('pt_data_'+S.codi,pack(DATA)),300);render();if(!silent)toast('Dades actualitzades')}
   catch(e){if(!S)return;$('ldg').classList.add('hide');if(!DATA){$('pkl').innerHTML='<div class="pemp">No s\'han pogut carregar les dades. Comprova la connexió i torna-ho a provar des de «Compte».<br><small>'+esc(e.message)+'</small></div>';toast('No s\'han pogut carregar les dades',4000)}
     else if(!silent)toast(navigator.onLine?'No s\'ha pogut actualitzar':'Sense connexió: es mostren les últimes dades desades')}}
 
@@ -417,7 +435,7 @@ let map,LAY,PAGE='map';
 function start(){STARTED=true;
   $('an').textContent=S.nom||'—';$('ac').textContent=S.codi;$('pkn').textContent=S.nom||('Tècnic '+S.codi);
   DATA=unpack(ls.get('pt_data_'+S.codi));if(!DATA)loadMsg(0);if(DATA&&DATA.noms)NOMS=DATA.noms;$('tpill').classList.toggle('hide',!S.adm);$('xcard').classList.toggle('hide',!S.adm);$('pkt').classList.toggle('hide',!S.adm);
-  const go=async()=>{await decNames().catch(()=>{});render();namesUI();refresh(true)};
+  const go=async()=>{await decNames().catch(()=>{});if(DATA&&DATA.hm){HM=DATA.hm;buildHS()}render();namesUI();histInfo();refresh(true)};
   if(CPS)go();else fetch('cps.json').then(r=>r.json()).then(j=>{CPS=new Map(j.cp.map(o=>[o[0],o]));go()}).catch(()=>{CPS=new Map();go()})}
 
 function initMap(){if(map)return;
@@ -451,10 +469,10 @@ function render(){
 // ---- fitxa d'un CP (al mapa) ----
 function machines(L2){   // agrupa per client → model
   const NC={};L2.forEach(r=>{const n=cname(r);if(n)NC[r.client||'']=n});
-  const by=new Map();L2.forEach(r=>{const k=r.client||'';if(!by.has(k))by.set(k,new Map());const g=by.get(k),kk=[r.model,r.tipus,r.marca,r.especial].join('|');g.set(kk,(g.get(kk)||0)+1)});
+  const by=new Map(),SV=new Map();L2.forEach(r=>{const k=r.client||'';if(!by.has(k))by.set(k,new Map());const g=by.get(k),kk=[r.model,r.tipus,r.marca,r.especial].join('|');g.set(kk,(g.get(kk)||0)+1);const sk=k+'¦'+kk;if(!SV.has(sk))SV.set(sk,[]);if(r.servei)SV.get(sk).push(r.servei)});
   return[...by.entries()].map(([k,g])=>[k,g,[...g.values()].reduce((a,b)=>a+b,0)]).sort((a,b)=>b[2]-a[2]||a[0].localeCompare(b[0])).map(([k,g,n])=>
     '<div class="cl"><div class="clh"><span>'+(NC[k]?esc(NC[k])+'<span class="cc">'+esc(k)+'</span>':esc(k||'Sense codi de client'))+'</span><small>'+n+' màq.</small></div>'
-    +[...g.entries()].sort((a,b)=>b[1]-a[1]).map(([kk,q])=>{const [mo,ty,mk,es]=kk.split('|');return'<div class="ml"><span class="q">'+q+'×</span><span>'+esc(mo||'Model desconegut')+'<small>'+esc(ty)+(mk?' · '+esc(mk):'')+(es?' <span class="tag">'+esc(es)+'</span>':'')+'</small></span></div>'}).join('')+'</div>').join('')}
+    +[...g.entries()].sort((a,b)=>b[1]-a[1]).map(([kk,q])=>{const [mo,ty,mk,es]=kk.split('|');return'<div class="ml"><span class="q">'+q+'×</span><span>'+esc(mo||'Model desconegut')+'<small>'+esc(ty)+(mk?' · '+esc(mk):'')+(es?' <span class="tag">'+esc(es)+'</span>':'')+'</small></span></div>'+histLines(SV.get(k+'¦'+kk)||[])}).join('')+'</div>').join('')}
 function showCP(cp,fly){const L2=GRP.get(cp)||[];const c=CPS.get(cp);
   if(SELCP&&MK.has(SELCP))MK.get(SELCP).setStyle({weight:1.5,color:'#fff'});SELCP=cp;if(MK.has(cp))MK.get(cp).setStyle({weight:4,color:'#0f172a'}).bringToFront();
   const cl=new Set(L2.map(r=>r.client)).size;
@@ -468,6 +486,7 @@ const q=$('q'),sug=$('sug');
 function search(){const v=nz(q.value);$('clr').style.display=q.value?'flex':'none';if(!v){sug.style.display='none';return}
   const w=v.split(' ');
   const cr=[];if(NM.size&&v.length>=3){const seen=new Set();VR().forEach(r=>{const n=cname(r);if(!n)return;const key=r.cp+'|'+r.client;if(seen.has(key))return;const k=nz(n+' '+r.client);if(w.every(t=>k.includes(t))){seen.add(key);cr.push({cp:r.cp,n,c:r.client})}})}
+  if(v.length>=5){const vv=v.toUpperCase().replace(/\s/g,'');VR().forEach(r=>{if(r.servei&&r.servei.includes(vv)&&cr.length<20)cr.push({cp:r.cp,n:r.servei+' · '+(r.model||''),c:r.client})})}
   const crh=cr.slice(0,20).map(x=>'<button data-cp="'+x.cp+'"><b>'+x.cp+'</b><span>'+esc(x.n)+'<br><small style="margin:0">'+esc(pob(x.cp,GRP.get(x.cp)))+'</small></span></button>').join('');
   const r=[...GRP.keys()].map(cp=>({cp,p:pob(cp,GRP.get(cp)),n:GRP.get(cp).length})).filter(x=>{const k=nz(x.cp+' '+x.p);return w.every(t=>k.includes(t))})
     .sort((a,b)=>(a.cp.startsWith(v)?0:1)-(b.cp.startsWith(v)?0:1)||b.n-a.n).slice(0,30);
@@ -495,6 +514,7 @@ function renderPark(){if(!DATA)return;const rows=VR();
   $('bty').innerHTML=rows.length?bars(tyo,99,'ty'):'<div class="pemp" style="padding:8px">Encara no tens màquines assignades.</div>';
   $('bmk').innerHTML=bars(cnt(rows,r=>r.marca||'Sense marca'),MORE.mk?999:6,'mk');
   const es=cnt(rows,r=>r.especial);$('cesp').classList.toggle('hide',!es.size);$('besp').innerHTML=bars(es,99,'es');
+  try{topHist()}catch(e){}
   const v=nz($('pkq').value);
   const P=[...pobs.entries()].map(([p,L2])=>[p,L2.filter(([cp])=>!v||nz(cp+' '+p).includes(v)),L2.reduce((a,b)=>a+b[1].length,0)]).filter(x=>x[1].length).sort((a,b)=>b[2]-a[2]||a[0].localeCompare(b[0],'ca'));
   $('pkl').innerHTML=P.length?P.map(([p,L2,n])=>'<div class="pob"><div class="pobh"><span>'+esc(p)+'</span><small>'+fmt(n)+' màq.</small></div>'
@@ -519,6 +539,135 @@ function tpList(){const v=nz($('tpq').value);const n=new Map();(DATA?DATA.rows:[
 function openTP(){$('tpq').value='';tpList();$('tp').classList.add('on')}
 $('tpill').onclick=openTP;$('pkt').onclick=openTP;$('tpx').onclick=()=>$('tp').classList.remove('on');$('tpq').addEventListener('input',tpList);
 $('tpl').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;TSEL=b.dataset.t;$('tp').classList.remove('on');$('sheet').classList.remove('on');$('det').classList.remove('on');SELCP=null;FIT=false;MORE={};render()});
+
+// ---------------- HISTORIAL D'AVISOS (12 mesos) ----------------
+// En clar a Supabase: dates, tipus, categories, símptoma i comptadors. Xifrat: el text de cada intervenció.
+const HDAYS=365,TXR=/(\+?34[\s.-]?)?\b[6789]\d{2}[\s.-]?\d{2,3}[\s.-]?\d{2,3}[\s.-]?\d{0,3}\b/g,MAILR=/[\w.+-]+@[\w-]+\.[\w.-]+/g;
+const scrub=t=>String(t||'').replace(MAILR,'[correu]').replace(TXR,m=>m.replace(/\D/g,'').length>=9?'[telèfon]':m);
+const HCAT=[['Fusor',/fusor|fuser|fusio|fixing|fijacion/],['Tòner / residual',/toner|cartucho|cartutx|residual|tinta/],['OPC / tambor',/\bopc\b|tambor|drum|revelad|developer|\bpcu\b|unidad de imagen|unitat d.imatge|cilindro/],
+ ['Encallaments',/atasc|encall|\bjam\b|alimentad|bypass|bandeja|safata|rodillo|corro|pick ?up|separad|arrastr|doble hoja/],['Escàner / ADF',/escaner|escan|\bscan|\badf\b|dadf|cristal/],
+ ['Qualitat',/ray[ae]s?\b|ratll|manch|taca|sucia|brut|borros|calidad|qualitat|\bgris|velad|lineas|linies/],['Xarxa / drivers',/\bip\b|\bred\b|xarxa|driver|controlador|wifi|ethernet|\bsmb\b|carpeta|scan ?to|correo|correu|smtp|ldap|servidor|\bserver|\busb\b|connexi|conexi/],
+ ['Placa / electrònica',/placa|\bfuente|font d.alimenta|motor|sensor|ventilador|disco duro|\bhdd\b|\bssd\b|firmware|actualitz|actualiz/]];
+const PECA=/cambi|substitu|canvi|reemplaz|sustitu|recambio|\bpieza|\bpe[cs]a\b|\brma\b/;
+const SYMC=s=>{s=nz(s||'');return /calidad/.test(s)?'Qualitat':/atasc/.test(s)?'Encallaments':/consumo|residual|unidad de imagen/.test(s)?'Tòner / residual':/codigo error|pieza rota/.test(s)?'Codi d\'error / peça':/escaner/.test(s)?'Escàner / ADF':/conectividad|driver|imprime desde/.test(s)?'Xarxa / drivers':/ruido/.test(s)?'Sorolls':''};
+const TIPUS=t=>{const p=String(t||'').split('/').map(x=>x.trim().toLowerCase());const k=p[1]||p[0]||'';
+  return /correct/.test(k)?'Correctiu':/monitor/.test(k)?'Monitorització':/instal/.test(k)?'Instal·lació':/retirad|scrap/.test(k)?'Retirada':/lectura/.test(k)?'Lectura':/prevent/.test(k)?'Preventiu':/remak/.test(k)?'Remaking':/sistem/.test(k)?'Sistemes':k?k[0].toUpperCase()+k.slice(1):''};
+let HM=null,HS=new Map();   // HM: files de l'historial (sense text) · HS: resum per servei
+const dISO=d=>d.toISOString().slice(0,10),dCA=s=>{const [y,m,d]=String(s).split('-');return d+'/'+m+'/'+y.slice(2)};
+async function fetchHistMeta(){
+  const cols='id,servei,avis,data,tipus,cats,sym,peca,tec,hores',base='hist?select='+cols+'&codi=eq.'+encodeURIComponent(S.codi)+'&order=data.desc,id.asc&limit=1000&offset=';
+  try{const [first,r0]=await getJ(base+'0',{Prefer:'count=exact'});const m=/\/(\d+)/.exec(r0.headers.get('content-range')||'');const tot=m?+m[1]:first.length;
+    const offs=[];for(let o=1000;o<tot;o+=1000)offs.push(o);const pages=new Array(offs.length);let k=0;
+    await Promise.all(Array.from({length:Math.min(6,offs.length)},async()=>{while(k<offs.length){const i=k++;pages[i]=(await getJ(base+offs[i]))[0]}}));
+    const out=first.slice();pages.forEach(p=>{if(p)out.push(...p)});return out}catch(e){return null}}
+function buildHS(){HS=new Map();if(!HM)return;const now=Date.now(),d90=now-90*864e5;
+  HM.forEach(r=>{let o=HS.get(r.servei);if(!o){o={rows:[],av:new Map()};HS.set(r.servei,o)}o.rows.push(r);
+    if(r.tipus==='Correctiu'&&r.avis){const a=o.av.get(r.avis);const t=Date.parse(r.data);if(!a||t<a.t)o.av.set(r.avis,{t,sym:r.sym});}});
+  HS.forEach(o=>{const A=[...o.av.values()].sort((a,b)=>a.t-b.t);o.c12=A.length;o.c90=A.filter(a=>a.t>=d90).length;o.last=o.rows.length?o.rows[0].data:'';
+    o.reinc=A.some((a,i)=>i&&a.t-A[i-1].t<=30*864e5&&a.t>=d90);
+    const C=new Map();o.rows.forEach(r=>{if(r.tipus!=='Correctiu')return;String(r.cats||'').split(';').filter(Boolean).forEach(c=>C.set(c,(C.get(c)||0)+1))});
+    o.av.forEach(a=>{const c=SYMC(a.sym);if(c)C.set(c,(C.get(c)||0)+1)});o.cats=[...C.entries()].sort((a,b)=>b[1]-a[1]);
+    o.alert=o.c90>=3||o.reinc;o.peces=o.rows.filter(r=>r.peca).length});}
+const hLine=(sv,o)=>'<button type="button" class="hsv'+(o.alert?' al':'')+'" data-sv="'+esc(sv)+'"><span class="hsn">'+esc(sv)+'</span><span class="hsd">'+(o.c12?'<b>'+o.c12+' avís'+(o.c12===1?'':'os')+'</b> en 12 mesos':'Sense correctius')+(o.c90?' · '+o.c90+' en 90 dies':'')+(o.reinc?' · <b>reincident</b>':'')
+  +(o.cats.length?'<br>'+o.cats.slice(0,3).map(c=>esc(c[0])+(c[1]>1?' ×'+c[1]:'')).join(' · '):'')+'</span><span class="hsl">'+(o.last?dCA(o.last):'')+'</span><svg class="i s"><use href="#i-cr"/></svg></button>';
+// llista de serveis amb historial d'un grup de màquines
+function histLines(svs){if(!HS.size)return'';const L2=svs.map(s=>[s,HS.get(s)]).filter(x=>x[1]&&x[1].rows.length).sort((a,b)=>(b[1].alert-a[1].alert)||(b[1].c12-a[1].c12));
+  return L2.length?'<div class="hsl2">'+L2.map(([s,o])=>hLine(s,o)).join('')+'</div>':''}
+// ---- fitxa d'historial d'un servei ----
+let LOTK=new Map();
+async function lotKey(lot){
+  if(!LOTK.size){try{const L2=await rest('hist_lots?select=lot,clau,pub_id&codi=eq.'+encodeURIComponent(S.codi));L2.forEach(x=>LOTK.set(x.lot,{x}))}catch(e){}}
+  const e=LOTK.get(lot);if(!e)return null;if(e.k!==undefined)return e.k;
+  const k=await keyGet(S.codi);if(!k||k.pid!==e.x.pub_id){e.k=null;return null}
+  try{const raw=await CS.decrypt(RSA,k.priv,b2u(e.x.clau));e.k=await CS.importKey('raw',raw,'AES-GCM',false,['decrypt'])}catch(err){e.k=null}return e.k}
+const TXC=new Map();
+async function openHist(sv){const o=HS.get(sv);if(!o)return;const r0=(DATA?DATA.rows:[]).find(r=>r.servei===sv)||{};
+  $('hstt').textContent=sv;$('hsts').textContent=[r0.model,cname(r0)||r0.client,r0.cp&&(r0.cp+' '+pob(r0.cp,GRP.get(r0.cp)))].filter(Boolean).join(' · ');
+  const chips=(o.alert?'<span class="chip al">'+(o.reinc?'Reincident':'Molts avisos')+'</span>':'')+'<span class="chip">'+o.c12+' avisos en 12 mesos</span><span class="chip">'+o.c90+' en 90 dies</span>'+(o.peces?'<span class="chip">'+o.peces+' amb peça canviada</span>':'')
+    +o.cats.map(c=>'<span class="chip c">'+esc(c[0])+(c[1]>1?' ×'+c[1]:'')+'</span>').join('');
+  const byAv=new Map();o.rows.forEach(r=>{const k=r.avis||r.id;if(!byAv.has(k))byAv.set(k,[]);byAv.get(k).push(r)});
+  const body=[...byAv.entries()].map(([av,R])=>{R.sort((a,b)=>a.data<b.data?-1:1);const t=R[R.length-1];
+    return '<div class="hav"><div class="havh"><b>'+dCA(R[0].data)+'</b><span>'+esc(t.tipus||'')+'</span><small>'+esc(av)+'</small></div>'+(R[0].sym?'<div class="hsym">'+esc(R[0].sym)+'</div>':'')
+     +R.map(r=>'<div class="hac"><div class="hacm">'+dCA(r.data)+' · '+esc(r.tec||'')+(r.hores?' · '+String(r.hores).replace('.',',')+' h':'')+(r.cats?' · '+esc(String(r.cats).replace(/;/g,', ')):'')+'</div><div class="hact" data-id="'+esc(r.id)+'">'+(TXC.has(r.id)?TXC.get(r.id):'<span class="mut">Carregant…</span>')+'</div></div>').join('')+'</div>'}).join('');
+  $('hstb').innerHTML='<div class="chips">'+chips+'</div>'+body;$('hst').classList.add('on');$('hstb').scrollTop=0;
+  // text xifrat: es demana i es desxifra al mòbil
+  try{const T=await rest('hist?select=id,lot,txt&codi=eq.'+encodeURIComponent(S.codi)+'&servei=eq.'+encodeURIComponent(sv));const td=new TextDecoder();
+    for(const x of T){let h;if(!x.txt){h='<span class="mut">Text pendent: el gestor encara no l\'ha xifrat per a tu.</span>'}
+      else{const k=await lotKey(x.lot);if(!k)h='<span class="mut">Per veure el text, activa la clau a Compte → Noms dels clients.</span>';
+        else{try{const j=JSON.parse(td.decode(await aesDec(k,x.txt)));h=esc(j.t||'')+(j.n?'<small class="mut"> — '+esc(j.n)+'</small>':'')}catch(e){h='<span class="mut">No s\'ha pogut desxifrar.</span>'}}}
+      TXC.set(x.id,h);const el=$('hstb').querySelector('[data-id="'+CSS.escape(x.id)+'"]');if(el)el.innerHTML=h}}
+  catch(e){$('hstb').querySelectorAll('.hact').forEach(el=>{if(!TXC.has(el.dataset.id))el.innerHTML='<span class="mut">Sense connexió: el text no es pot carregar ara.</span>'})}}
+$('hstx').onclick=()=>$('hst').classList.remove('on');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(b){e.preventDefault();openHist(b.dataset.sv)}});
+function topHist(){const vis=new Set(VR().map(r=>r.servei));const L2=[...HS.entries()].filter(([s,o])=>vis.has(s)&&o.c12).sort((a,b)=>(b[1].alert-a[1].alert)||(b[1].c90-a[1].c90)||(b[1].c12-a[1].c12)).slice(0,8);
+  $('chist').classList.toggle('hide',!L2.length);$('bhist').innerHTML=L2.map(([s,o])=>hLine(s,o)).join('')}
+
+// ---- ADMIN: pujar l'historial (incremental) ----
+async function readHistFiles(files,log){const A=[],SY=new Map();await loadXLSX();
+  for(const f of files){log('Llegint '+f.name+'…');const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
+    for(const sn of wb.SheetNames){const R=XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:'',raw:true});if(!R.length)continue;const H=Object.keys(R[0]);
+      if(H.includes('Id acción')&&H.includes('Id servicio')){R.forEach(r=>A.push(r))}
+      else if((H.includes('Nº Avís')||H.includes('Nº Aviso'))&&H.includes('Síntoma')){const ka=H.includes('Nº Avís')?'Nº Avís':'Nº Aviso';R.forEach(r=>{const s=String(r['Síntoma']||'').trim();if(s)SY.set(String(r[ka]).replace(/\s+/g,'').trim(),s)})}}}
+  return {A,SY}}
+const toD=v=>{if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.floor(v)*864e5);return d}if(v instanceof Date)return new Date(Date.UTC(v.getFullYear(),v.getMonth(),v.getDate()));const s=String(v||'').trim();let m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);if(m)return new Date(Date.UTC(+m[1],m[2]-1,+m[3]));m=/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(s);if(m)return new Date(Date.UTC(+(m[3].length===2?'20'+m[3]:m[3]),m[2]-1,+m[1]));return null};
+async function allRows(path){const out=[];for(let off=0;;off+=1000){const p=await rest(path+(path.includes('?')?'&':'?')+'limit=1000&offset='+off);out.push(...p);if(p.length<1000)break}return out}
+async function uploadHist(files,log){
+  if(!DATA||!DATA.rows.length||!('servei' in DATA.rows[0]))throw new Error('Primer cal tenir carregat tot el parc (amb el Nº de servei). Prem «Actualitzar les dades».');
+  const own=new Map();DATA.rows.forEach(r=>{if(r.servei)own.set(r.servei,r.codi)});
+  const {A,SY}=await readHistFiles(files,log);if(!A.length)throw new Error('No trobo cap fitxer «Detalle acciones» (columnes Id acción, Id servicio…)');
+  const cut=new Date(Date.now()-HDAYS*864e5);cut.setUTCHours(0,0,0,0);
+  let rows=A.map(r=>{const d=toD(r['Fecha acción']);return{id:String(r['Id acción']).trim(),servei:String(r['Id servicio']).trim(),avis:String(r['Id aviso']||'').trim(),d,tarea:r['Descripción tarea'],tec:String(r['Id técnico']||'').trim(),tn:String(r['Nombre técnico']||''),h:parseFloat(String(r['Horas totales']||'').replace(',','.'))||null,t:r['Descripción trabajo']}})
+    .filter(r=>r.id&&r.d&&r.d>=cut&&own.has(r.servei));
+  const seenF=new Set();rows=rows.filter(r=>!seenF.has(r.id)&&seenF.add(r.id));
+  log('Accions del parc dels últims 12 mesos al fitxer: '+fmt(rows.length)+'. Mirant quines ja hi són…');
+  const minD=rows.reduce((m,r)=>r.d<m?r.d:m,new Date());const have=new Set((await allRows('hist?select=id&codi=eq.ADMIN&data=gte.'+dISO(minD))).map(x=>x.id));
+  const nous=rows.filter(r=>!have.has(r.id));log('Noves: '+fmt(nous.length)+' (ja pujades: '+fmt(rows.length-nous.length)+').');
+  const keys=new Map((await rest('claus_tecnic?select=codi,pub')).map(k=>[k.codi,k.pub]));
+  if(!keys.has('ADMIN'))throw new Error('No trobo la teva clau d\'administrador. Activa-la a «Noms dels clients» i torna-ho a provar.');
+  const lot='L'+Date.now().toString(36);const LK=new Map();
+  const lk=async c=>{if(LK.has(c))return LK.get(c);const pub=keys.get(c);if(!pub){LK.set(c,null);return null}
+    const ak=await CS.generateKey({name:'AES-GCM',length:256},true,['encrypt']);const raw=await CS.exportKey('raw',ak);const pk=await CS.importKey('spki',b2u(pub),RSA,false,['encrypt']);
+    await rest('hist_lots?on_conflict=codi,lot',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{codi:c,lot,clau:u2b(await CS.encrypt(RSA,pk,raw)),pub_id:await pubId(pub)}])});LK.set(c,ak);return ak};
+  const mk=async(r,c)=>{const k=await lk(c);const base={codi:c,id:r.id,servei:r.servei,avis:r.avis||null,data:dISO(r.d),tipus:TIPUS(r.tarea),cats:r.cats,sym:SY.get(r.avis)||null,peca:r.peca,tec:r.tec||null,hores:r.h,lot:k?lot:'-',txt:k?await aesEnc(k,enc8(JSON.stringify({t:scrub(r.t),n:r.tn.split('-').pop().replace(/\/.*$/,'').trim()}))):null};return base};
+  nous.forEach(r=>{const w=nz(r.t);r.cats=HCAT.filter(([n,re])=>re.test(w)).map(x=>x[0]).join(';')||null;r.peca=PECA.test(w)});
+  const put=async L2=>{const B=[];for(let i=0;i<L2.length;i+=500)B.push(L2.slice(i,i+500));let k=0,dn=0;
+    await Promise.all(Array.from({length:Math.min(4,B.length)},async()=>{while(k<B.length){const b=B[k++];await rest('hist?on_conflict=codi,id',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(b)});dn+=b.length;log('Pujant… '+fmt(dn)+' / '+fmt(L2.length))}}))};
+  const out=[];for(const r of nous){out.push(await mk(r,'ADMIN'));out.push(await mk(r,own.get(r.servei)))}
+  await put(out);
+  // màquines que han canviat de tècnic (o tècnics que ara ja tenen clau): es tornen a xifrar des de la còpia de l'administrador
+  log('Revisant màquines que han canviat de tècnic…');
+  const prev=new Map((await allRows('hist_srv?select=servei,codi')).map(x=>[x.servei,x.codi]));
+  nous.forEach(r=>prev.has(r.servei)||prev.set(r.servei,own.get(r.servei)));
+  const moved=[...prev.entries()].filter(([s,c])=>own.has(s)&&own.get(s)!==c).map(([s])=>s);
+  const pend=(await allRows('hist?select=servei,codi&codi=neq.ADMIN&txt=is.null')).filter(x=>keys.has(x.codi)).map(x=>x.servei);
+  const redo=[...new Set(moved.concat(pend))];let nre=0;
+  if(redo.length){const ak=await keyGet('ADMIN');const AL=new Map();const aLot=async l=>{if(AL.has(l))return AL.get(l);const x=(await rest('hist_lots?select=clau,pub_id&codi=eq.ADMIN&lot=eq.'+encodeURIComponent(l)))[0];
+      const raw=await CS.decrypt(RSA,ak.priv,b2u(x.clau));const k=await CS.importKey('raw',raw,'AES-GCM',false,['decrypt']);AL.set(l,k);return k};
+    for(let i=0;i<redo.length;i+=80){const ch=redo.slice(i,i+80),inL='('+ch.map(s=>'"'+s.replace(/"/g,'')+'"').join(',')+')';
+      const src=await allRows('hist?select=*&codi=eq.ADMIN&servei=in.'+encodeURIComponent(inL));
+      await rest('hist?codi=neq.ADMIN&servei=in.'+encodeURIComponent(inL),{method:'DELETE',headers:{Prefer:'return=minimal'}});
+      const L2=[];for(const x of src){const c=own.get(x.servei);const k=await lk(c);let txt=null;
+        if(k&&x.txt){try{txt=await aesEnc(k,new Uint8Array(await aesDec(await aLot(x.lot),x.txt)))}catch(e){}}
+        L2.push(Object.assign({},x,{codi:c,lot:k?lot:'-',txt}))}
+      await put(L2);nre+=ch.length}}
+  // a quin tècnic queda cada servei
+  const srv=[...new Set(nous.map(r=>r.servei).concat(redo))].map(s=>({servei:s,codi:own.get(s)}));
+  for(let i=0;i<srv.length;i+=1000)await rest('hist_srv?on_conflict=servei',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(srv.slice(i,i+1000))});
+  // fora el que té més de 12 mesos
+  await rest('hist?data=lt.'+dISO(cut),{method:'DELETE',headers:{Prefer:'return=minimal'}});
+  const maxD=rows.reduce((m,r)=>r.d>m?r.d:m,new Date(0));
+  await rest('hist_estat?on_conflict=k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{k:'ultima',v:dISO(maxD)},{k:'pujada',v:new Date().toISOString()}])});
+  const sense=[...new Set(nous.map(r=>own.get(r.servei)).filter(c=>!keys.has(c)))];
+  return {nous:nous.length,ja:rows.length-nous.length,nre,maxD:dISO(maxD),sense}}
+$('hbtn').onclick=async()=>{const F=[...$('hfile').files];if(!F.length){toast('Tria primer l\'exportació «Detalle acciones»');return}const b=$('hbtn'),lg=$('hlog');b.disabled=true;
+  const log=t=>lg.innerHTML='<span style="color:var(--mut)">'+esc(t)+'</span>';
+  try{const r=await uploadHist(F,log);lg.innerHTML='<b style="color:#3f7a17">Fet.</b> '+fmt(r.nous)+' accions noves pujades'+(r.ja?' ('+fmt(r.ja)+' ja hi eren)':'')+'. Fins al '+dCA(r.maxD)+'.'
+     +(r.nre?'<br>'+fmt(r.nre)+' màquines tornades a xifrar per al seu tècnic actual.':'')+(r.sense.length?'<br><small>Sense clau (veuran el resum però no el text fins que entrin i tornis a pujar): '+r.sense.map(c=>esc(tname(c))).join(' · ')+'</small>':'');
+    $('hfile').value='';$('hfn').textContent='Triar els fitxers…';$('hfn').style.color='';histInfo();refresh(true)}
+  catch(e){lg.innerHTML='<span style="color:var(--red)">'+esc(e.message)+'</span>'}b.disabled=false};
+$('hfile').onchange=()=>{const F=[...$('hfile').files];$('hfn').textContent=F.length?F.map(f=>f.name).join(', '):'Triar els fitxers…';$('hfn').style.color=F.length?'var(--ink)':''};
+async function histInfo(){if(!S||!S.adm)return;try{const e=await rest('hist_estat?select=k,v');const o=Object.fromEntries(e.map(x=>[x.k,x.v]));
+  $('hinfo').textContent=o.ultima?'Historial pujat fins al '+dCA(o.ultima)+(o.pujada?' (última pujada el '+new Date(o.pujada).toLocaleDateString('ca-ES')+')':'')+'. Puja només les últimes setmanes: les accions repetides es descarten soles.':'Encara no s\'ha pujat cap historial. La primera vegada, puja els últims 12 mesos.'}catch(e){$('hinfo').textContent=''}}
 
 // ---------------- Compte ----------------
 $('bref').onclick=()=>{toast('Actualitzant…',1500);refresh(false)};
