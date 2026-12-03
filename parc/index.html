@@ -160,7 +160,7 @@ svg.s{width:17px;height:17px}
   <button class="go" type="submit">Entrar</button><div class="err" id="lerr"></div>
   <button class="inst hide" type="button"><svg class="i s"><use href="#i-dl"/></svg>Instal·lar l'app al mòbil</button>
   <p class="note">Si has oblidat la contrasenya, demana al teu gestor que te la restableixi.</p>
-  <p class="ver">Versió 3.4 · 02/12</p>
+  <p class="ver">Versió 3.5 · 03/12</p>
  </form>
  <form id="fpw" class="hide" autocomplete="off">
   <img class="logo" src="logo-solitium.png" alt="Grupo Solitium">
@@ -276,7 +276,7 @@ $('fpw').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.
   try{if(vol){try{setSes(await authReq('token?grant_type=password',{email:S.codi.toLowerCase()+SB.dom,password:p0}))}catch(x){if(x.status===400)throw new Error('La contrasenya actual no és correcta.');throw x}}
     const t=await token();await authReq('user',{password:p1,data:{pw_ok:true}},'PUT',t);await rekey(vol?p0:LPW,p1);LPW='';$('p0').value='';
     setSes(await authReq('token?grant_type=refresh_token',{refresh_token:S.rt}));S.pw=true;ls.set('pt_ses',S);
-    $('p1').value=$('p2').value='';showAuth(null);toast('Contrasenya desada');if(!STARTED)start();else refresh(true)}
+    $('p1').value=$('p2').value='';showAuth(null);toast('Contrasenya desada');if(!STARTED)start();else{refresh(true)}}
   catch(err){$('perr').textContent=/actual no és/.test(err.message)?err.message:/different|diferent|same/i.test(err.message)?'Ha de ser diferent de l\'actual.':/weak|short|characters/i.test(err.message)?'La contrasenya és massa feble. Prova\'n una de més llarga.':'No s\'ha pogut desar: '+err.message}
   b.disabled=false;b.textContent='Desar'};
 $('pwx').onclick=()=>showAuth(null);
@@ -333,7 +333,10 @@ const RSA={name:'RSA-OAEP',hash:'SHA-256'};
 // --- IndexedDB: la clau privada oberta es desa al mòbil com a objecte NO exportable ---
 function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open('parc-claus',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
 async function idbDo(mode,f){const db=await idb();return new Promise((ok,ko)=>{const tx=db.transaction('k',mode);const r=f(tx.objectStore('k'));tx.oncomplete=()=>ok(r&&r.result);tx.onerror=()=>ko(tx.error)})}
-const keyGet=c=>idbDo('readonly',s=>s.get(c)).catch(()=>null),keyPut=(c,v)=>idbDo('readwrite',s=>s.put(v,c)).catch(()=>{}),keyDel=c=>idbDo('readwrite',s=>s.delete(c)).catch(()=>{});
+let MEMK=null;   // clau oberta en memòria per a aquesta sessió
+const keyGet=async c=>{if(MEMK&&MEMK.c===c)return MEMK;const k=await idbDo('readonly',s=>s.get(c)).catch(()=>null);if(k)MEMK=Object.assign({c},k);return k};
+const keyPut=async(c,v)=>{MEMK=Object.assign({c},v);try{await idbDo('readwrite',s=>s.put(v,c))}catch(e){NERR='Aquest navegador no deixa desar la clau: caldrà escriure la contrasenya cada vegada que s\'obri l\'app.'}};
+const keyDel=c=>{MEMK=null;return idbDo('readwrite',s=>s.delete(c)).catch(()=>{})};
 async function rest(path,opt){const t=await token();const r=await fetch(SB.url+'/rest/v1/'+path,Object.assign({},opt,{headers:Object.assign({apikey:SB.key,Authorization:'Bearer '+t,'Content-Type':'application/json'},(opt||{}).headers||{})}));
   if(!r.ok){const tx=await r.text().catch(()=>'');throw new Error('Error '+r.status+' '+tx.slice(0,160))}const tx=await r.text();return tx?JSON.parse(tx):null}
 async function myRow(){const j=await rest('claus_tecnic?select=pub,priv,salt,iter&codi=eq.'+encodeURIComponent(S.codi));return j&&j[0]}
