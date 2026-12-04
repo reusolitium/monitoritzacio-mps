@@ -122,6 +122,7 @@ svg.s{width:17px;height:17px}
 .stp .n{width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
 .stp svg{color:var(--blue)}
 .hsl2{margin:0 0 6px 46px}
+#autob{position:fixed;left:0;right:0;top:0;z-index:5000;background:#25698a;color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 14px;display:flex;flex-direction:column;gap:6px;font-size:15px;box-shadow:0 4px 20px rgba(0,0,0,.2)}#autob b{font-size:18px}#autob.ok{background:#2f7d32}#autob.err{background:#c62828}#autob button{background:#fff;color:#25698a;font-weight:700;border-radius:12px;padding:12px;font-size:16px}#autob.ok button,#autob.err button,#autob.run button{display:none}
 #nav button{position:relative}#nbad{position:absolute;top:4px;left:calc(50% + 6px);min-width:8px;height:8px;border-radius:5px;background:var(--red)}
 #bhist .hsd{min-width:0}
 .avc{padding:0!important;overflow:hidden}.avr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px 11px 14px;border-top:.5px solid var(--sep)}.avr:first-child{border-top:0}.avn{flex:none;width:34px;height:34px;border-radius:50%;background:#e9e9ee;color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}.avr.hot .avn{background:var(--red);color:#fff}.avt{flex:1;min-width:0}.avt b{display:block;font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.avt small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.avr svg{color:#c7c7cc}.avh{color:var(--mut);font-size:12.5px;margin:6px 16px 0}#bhist .hsd .at{display:block;color:var(--ink);font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bhist .hsv.al .at b{color:var(--red)}#bhist .hsd small{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0 2px}
@@ -210,6 +211,7 @@ svg.s{width:17px;height:17px}
 <div id="map"></div>
 <div id="top"><div id="sb" class="glass"><svg class="i s"><use href="#i-search"/></svg><input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Codi postal, població o client"><button id="clr" aria-label="Esborrar"><svg class="i s"><use href="#i-x"/></svg></button></div><div id="sug"></div><button id="tpill" class="hide glass" type="button"><svg class="i s"><use href="#i-people"/></svg><span id="tpn">Tots els tècnics</span></button></div>
 <div id="tp"><div id="tph"><h3>Tècnics</h3><button id="tpx" type="button">Fet</button></div><div class="tps"><svg class="i s"><use href="#i-search"/></svg><input id="tpq" type="text" placeholder="Nom o codi" autocomplete="off"></div><div id="tpl"></div></div>
+<div id="autob" class="hide"><b id="autot">Mode automàtic</b><span id="autos"></span><button id="autof" type="button">Tria els fitxers de l'historial</button></div>
 <div id="rlg" class="glass hide"></div>
 <button id="loc" class="glass" aria-label="On sóc"><svg class="i"><use href="#i-loc"/></svg></button>
 <div id="sheet"><div class="grab"></div><button class="xbtn" id="shx" aria-label="Tancar"><svg class="i s"><use href="#i-x"/></svg></button><div id="shc"></div></div>
@@ -776,13 +778,13 @@ async function uploadHist(files,log){
   if(SY.size){try{await applySym(SY,log)}catch(e){}}   // també als avisos pujats abans
   const sense=[...new Set(nous.map(r=>own.get(r.servei)).filter(c=>!keys.has(c)))];
   return {nous:nous.length,ja:rows.length-nous.length,nre,maxD:dISO(maxD),sense}}
-$('hbtn').onclick=async()=>{const F=[...$('hfile').files];if(!F.length){toast('Tria primer l\'exportació «Detalle acciones»');return}const b=$('hbtn'),lg=$('hlog');b.disabled=true;
+$('hbtn').onclick=async()=>{const F=[...$('hfile').files];if(!F.length){toast('Tria primer l\'exportació «Detalle acciones»');return}if(AUTO)autoSt('run','Pujant '+F.length+' fitxer'+(F.length>1?'s':'')+'…','Pujada en curs');const b=$('hbtn'),lg=$('hlog');b.disabled=true;
   const log=t=>lg.innerHTML='<span style="color:var(--mut)">'+esc(t)+'</span>';
-  try{const r=await uploadHist(F,log);if(r.sym!==undefined){lg.innerHTML='<b style="color:#3f7a17">Fet.</b> Símptomes afegits a l\'historial ('+fmt(r.sym)+' avisos al fitxer).';$('hfile').value='';$('hfn').textContent='Triar els fitxers…';$('hfn').style.color='';refresh(true);b.disabled=false;return}lg.innerHTML='<b style="color:#3f7a17">Fet.</b> '+fmt(r.nous)+' accions noves pujades'+(r.ja?' ('+fmt(r.ja)+' ja hi eren)':'')+'. Fins al '+dCA(r.maxD)+'.'
+  try{const r=await uploadHist(F,log);if(r.sym!==undefined){lg.innerHTML='<b style="color:#3f7a17">Fet.</b> Símptomes afegits a l\'historial ('+fmt(r.sym)+' avisos al fitxer).';$('hfile').value='';$('hfn').textContent='Triar els fitxers…';$('hfn').style.color='';refresh(true);b.disabled=false;if(AUTO)autoSt('ok',lg.textContent,'PUJADA ACABADA');return}lg.innerHTML='<b style="color:#3f7a17">Fet.</b> '+fmt(r.nous)+' accions noves pujades'+(r.ja?' ('+fmt(r.ja)+' ja hi eren)':'')+'. Fins al '+dCA(r.maxD)+'.'
      +(r.nre?'<br>'+fmt(r.nre)+' màquines tornades a xifrar per al seu tècnic actual.':'')+(r.sense.length?'<br><small>Sense clau (veuran el resum però no el text fins que entrin i tornis a pujar): '+r.sense.map(c=>esc(tname(c))).join(' · ')+'</small>':'');
-    $('hfile').value='';$('hfn').textContent='Triar els fitxers…';$('hfn').style.color='';histInfo();refresh(true)}
-  catch(e){lg.innerHTML='<span style="color:var(--red)">'+esc(e.message)+'</span>'}b.disabled=false};
-$('hfile').onchange=()=>{const F=[...$('hfile').files];$('hfn').textContent=F.length?F.map(f=>f.name).join(', '):'Triar els fitxers…';$('hfn').style.color=F.length?'var(--ink)':''};
+    $('hfile').value='';$('hfn').textContent='Triar els fitxers…';$('hfn').style.color='';histInfo();refresh(true);if(AUTO)autoSt('ok',lg.textContent,'PUJADA ACABADA')}
+  catch(e){lg.innerHTML='<span style="color:var(--red)">'+esc(e.message)+'</span>';if(AUTO)autoSt('err',e.message,'PUJADA AMB ERROR')}b.disabled=false};
+$('hfile').onchange=()=>{const F=[...$('hfile').files];if(AUTO&&F.length)setTimeout(()=>$('hbtn').click(),200);$('hfn').textContent=F.length?F.map(f=>f.name).join(', '):'Triar els fitxers…';$('hfn').style.color=F.length?'var(--ink)':''};
 async function histInfo(){if(!S||!S.adm)return;try{const e=await rest('hist_estat?select=k,v');const o=Object.fromEntries(e.map(x=>[x.k,x.v]));
   $('hinfo').textContent=o.ultima?'Historial pujat fins al '+dCA(o.ultima)+(o.pujada?' (última pujada el '+new Date(o.pujada).toLocaleDateString('ca-ES')+')':'')+'. Puja només les últimes setmanes: les accions repetides es descarten soles.':'Encara no s\'ha pujat cap historial. La primera vegada, puja els últims 12 mesos.'}catch(e){$('hinfo').textContent=''}}
 
@@ -817,9 +819,18 @@ document.querySelectorAll('.inst').forEach(b=>b.onclick=async()=>{if(DEFER){DEFE
 $('ihx').onclick=()=>$('ihelp').classList.add('hide');$('ihelp').onclick=e=>{if(e.target.id==='ihelp')$('ihelp').classList.add('hide')};
 instUI();
 
+// ---------------- Mode automàtic (per a Power Automate Desktop): ...parc/?auto ----------------
+const AUTO=/[?&]auto\b/.test(location.search);
+function autoSt(cl,msg,t){const b=$('autob');b.className=cl||'';b.classList.remove('hide');$('autot').textContent=t||'Mode automàtic';$('autos').textContent=msg||'';if(t)document.title=t}
+if(AUTO){$('autof').onclick=()=>$('hfile').click();
+  setTimeout(async()=>{if(!S||!S.codi||!S.pw)return autoSt('err','Cal iniciar sessió com a administrador en aquest navegador.','PUJADA AMB ERROR');
+    if(!S.adm)return autoSt('err','Aquest compte no és d\'administrador.','PUJADA AMB ERROR');
+    const k=await keyGet(S.codi).catch(()=>null);if(!k)return autoSt('err','La clau no està oberta en aquest navegador: entra a Compte i activa-la amb la contrasenya.','PUJADA AMB ERROR');
+    setPage('acc');$('hbtn').scrollIntoView({block:'center'});autoSt('','Esperant els fitxers «Detalle acciones» i sol·licituds.','MODE AUTOMÀTIC PREPARAT')},1500)}
+
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Comprovació de versió: si n'hi ha una de nova, buida la memòria cau i recarrega sola
-const APPV='5.3';
+const APPV='5.4';
 (async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==APPV&&sessionStorage.getItem('upd')!==v){sessionStorage.setItem('upd',v);
     try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('parc-tec')).map(k=>caches.delete(k)))}catch(e){}
