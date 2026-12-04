@@ -131,6 +131,8 @@ svg.s{width:17px;height:17px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}.chip{background:var(--card);border-radius:999px;padding:5px 10px;font-size:13px;color:var(--ink)}.chip.al{background:var(--red);color:#fff;font-weight:600}.chip.c{background:rgba(37,105,138,.1);color:var(--blue)}
 .hav{background:var(--card);border-radius:14px;margin-top:12px;overflow:hidden}.havh{display:flex;align-items:baseline;gap:10px;padding:12px 16px 6px}.havh span{flex:1;color:var(--blue);font-weight:600}.havh small{color:var(--mut);font-size:12px}
 .hsym{padding:0 16px 8px;color:var(--mut);font-size:13.5px}.hac{padding:10px 16px;border-top:.5px solid var(--sep)}.hacm{font-size:12.5px;color:var(--mut);margin-bottom:3px}.hact{font-size:15px;white-space:pre-wrap}.mut{color:var(--mut)}
+.res{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px 11px 16px;border-top:.5px solid var(--sep)}.res:first-child{border-top:0}.res span{flex:1;min-width:0}.res b{display:block;font-weight:600;font-size:15.5px}.res small{display:block;color:var(--mut);font-size:13px;margin-top:1px}.res i{font-style:normal;font-weight:600;color:var(--ink);font-size:14px}.res i.al{color:var(--red)}.res svg{color:#c7c7cc}
+.hidesr{display:none!important}
 </style></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -170,7 +172,7 @@ svg.s{width:17px;height:17px}
   <button class="go" type="submit">Entrar</button><div class="err" id="lerr"></div>
   <button class="inst hide" type="button"><svg class="i s"><use href="#i-dl"/></svg>Instal·lar l'app al mòbil</button>
   <p class="note">Si has oblidat la contrasenya, demana al teu gestor que te la restableixi.</p>
-  <p class="ver">Versió 4.4 · 04/12</p>
+  <p class="ver">Versió 4.5 · 04/12</p>
  </form>
  <form id="fpw" class="hide" autocomplete="off">
   <img class="logo" src="logo-solitium.png" alt="Grupo Solitium">
@@ -199,11 +201,12 @@ svg.s{width:17px;height:17px}
   <div class="lt"><h2 id="pkn">El meu parc</h2><div class="sub" id="pkdt"></div></div>
   <button id="pkt" class="hide" type="button"></button>
   <div class="kpis"><div><b id="k1">–</b><span>màquines</span></div><div><b id="k2">–</b><span>poblacions</span></div><div><b id="k3">–</b><span>codis postals</span></div></div>
+  <div class="search2" style="margin-top:14px"><svg class="i s"><use href="#i-search"/></svg><input id="pkq" type="text" placeholder="Codi postal, població, client o nº de sèrie" autocomplete="off"></div>
+  <div id="pkr"></div>
   <div id="chist" class="hide"><div class="sh">Màquines amb més avisos</div><div class="card" style="padding:0 0 0 0;overflow:hidden"><div id="bhist"></div></div></div>
   <div class="sh">Per tipus</div><div class="card"><div id="bty"></div></div>
   <div class="sh">Per marca</div><div class="card"><div id="bmk"></div></div>
   <div id="cesp" class="hide"><div class="sh">Clients especials</div><div class="card"><div id="besp"></div></div></div>
-  <div class="search2"><svg class="i s"><use href="#i-search"/></svg><input id="pkq" type="text" placeholder="Filtra per població o codi postal" autocomplete="off"></div>
   <div id="pkl"></div>
  </div>
  <div id="det"><div id="deth" class="glass"><button id="detx" aria-label="Tornar"><svg class="i"><use href="#i-cl"/></svg>Parc</button><div><b id="dett"></b><small id="dets"></small></div></div><div class="body" id="detb"></div></div>
@@ -313,7 +316,7 @@ async function getJ(path,extra){for(let k=0;k<3;k++){const t=await token();
   if(!r.ok){const tx=await r.text().catch(()=>'');throw new Error('Error '+r.status+' '+tx.slice(0,160))}
   return [await r.json(),r]}throw new Error('401')}
 async function fetchParc(){
-  const step=1000,cols='cp,client,model,tipus,marca,especial,servei'+(S.adm?',codi':''),q=o=>'parc_tecnic?select='+cols+'&order=id.asc&limit='+step+'&offset='+o;
+  const step=1000,cols='cp,client,model,tipus,marca,especial,servei,serie'+(S.adm?',codi':''),q=o=>'parc_tecnic?select='+cols+'&order=id.asc&limit='+step+'&offset='+o;
   const [first,r0]=await getJ(q(0),{Prefer:'count=exact'});
   const m=/\/(\d+)/.exec(r0.headers.get('content-range')||'');const tot=m?+m[1]:null;
   let out=first.slice();
@@ -326,7 +329,7 @@ async function fetchParc(){
   if(S.adm){try{const [n]=await getJ('tecnics?select=codi,nom&order=nom.asc');NOMS=Object.fromEntries(n.map(x=>[x.codi,x.nom]))}catch(e){}}
   return {rows:out,dt}}
 // Còpia al mòbil en format compacte (columnes amb diccionari) perquè l'app s'obri a l'instant
-function pack(D){const C=['cp','client','model','tipus','marca','especial','codi','servei'],o={t:D.t,dt:D.dt,noms:D.noms,nx:D.nx,hm:D.hm,n:D.rows.length,c:{}};
+function pack(D){const C=['cp','client','model','tipus','marca','especial','codi','servei','serie'],o={t:D.t,dt:D.dt,noms:D.noms,nx:D.nx,hm:D.hm,n:D.rows.length,c:{}};
   C.forEach(c=>{if(!D.rows.length||!(c in D.rows[0]))return;const u=[],ix=new Map(),a=new Array(D.rows.length);D.rows.forEach((r,i)=>{const v=r[c]??'';let k=ix.get(v);if(k===undefined){k=u.length;u.push(v);ix.set(v,k)}a[i]=k});o.c[c]=[u,a]});return o}
 function unpack(o){if(!o)return null;if(o.rows)return o;const rows=new Array(o.n);for(let i=0;i<o.n;i++){const r={};for(const c in o.c)r[c]=o.c[c][0][o.c[c][1][i]];rows[i]=r}return{t:o.t,dt:o.dt,noms:o.noms,nx:o.nx,hm:o.hm,rows}}
 function loadMsg(p){if(DATA)return;$('pkl').innerHTML='<div class="pemp">Carregant el parc'+(p?' · '+p+'%':'')+'…</div>';$('ldgt').textContent='Carregant el parc… '+(p?p+'%':'');$('ldg').classList.remove('hide')}
@@ -485,7 +488,7 @@ const q=$('q'),sug=$('sug');
 function search(){const v=nz(q.value);$('clr').style.display=q.value?'flex':'none';if(!v){sug.style.display='none';return}
   const w=v.split(' ');
   const cr=[];if(NM.size&&v.length>=3){const seen=new Set();VR().forEach(r=>{const n=cname(r);if(!n)return;const key=r.cp+'|'+r.client;if(seen.has(key))return;const k=nz(n+' '+r.client);if(w.every(t=>k.includes(t))){seen.add(key);cr.push({cp:r.cp,n,c:r.client})}})}
-  if(v.length>=5){const vv=v.toUpperCase().replace(/\s/g,'');VR().forEach(r=>{if(r.servei&&r.servei.includes(vv)&&cr.length<20)cr.push({cp:r.cp,n:r.servei+' · '+(r.model||''),c:r.client})})}
+  if(v.length>=5){const vv=v.toUpperCase().replace(/\s/g,'');VR().forEach(r=>{if(cr.length<20&&((r.servei&&r.servei.includes(vv))||(r.serie&&String(r.serie).toUpperCase().includes(vv))))cr.push({cp:r.cp,n:(r.serie||r.servei)+' · '+(r.model||''),c:r.client})})}
   const crh=cr.slice(0,20).map(x=>'<button data-cp="'+x.cp+'"><b>'+x.cp+'</b><span>'+esc(x.n)+'<br><small style="margin:0">'+esc(pob(x.cp,GRP.get(x.cp)))+'</small></span></button>').join('');
   const r=[...GRP.keys()].map(cp=>({cp,p:pob(cp,GRP.get(cp)),n:GRP.get(cp).length})).filter(x=>{const k=nz(x.cp+' '+x.p);return w.every(t=>k.includes(t))})
     .sort((a,b)=>(a.cp.startsWith(v)?0:1)-(b.cp.startsWith(v)?0:1)||b.n-a.n).slice(0,30);
@@ -515,13 +518,21 @@ function renderPark(){if(!DATA)return;const rows=VR();
   const es=cnt(rows,r=>r.especial);$('cesp').classList.toggle('hide',!es.size);$('besp').innerHTML=bars(es,99,'es');
   try{topHist()}catch(e){}
   const v=nz($('pkq').value);
+  // resultats per client (nom o codi) i per màquina (nº de sèrie o de servei)
+  let RH='';if(v.length>=3){const w=v.split(' '),vv=$('pkq').value.toUpperCase().replace(/\s/g,'');const CL=new Map(),MQ=[];
+    rows.forEach(r=>{const nm=cname(r);const k=nz(nm+' '+r.client);if(r.client&&w.every(t=>k.includes(t))){const kk=r.client+'|'+r.cp;const o=CL.get(kk)||{r,nm,n:0};o.n++;CL.set(kk,o)}
+      if(vv.length>=4&&MQ.length<40&&((r.serie&&String(r.serie).toUpperCase().includes(vv))||(r.servei&&r.servei.includes(vv))))MQ.push(r)});
+    const C2=[...CL.values()].sort((a,b)=>b.n-a.n).slice(0,30);
+    if(C2.length)RH+='<div class="sh">Clients</div><div class="card" style="padding:0;overflow:hidden">'+C2.map(o=>'<button type="button" class="res" data-cp="'+esc(o.r.cp)+'"><span><b>'+esc(o.nm||o.r.client)+'</b><small>'+(o.nm?esc(o.r.client)+' · ':'')+esc(o.r.cp)+' '+esc(pob(o.r.cp,GRP.get(o.r.cp)))+'</small></span><i>'+o.n+'</i><svg class="i s"><use href="#i-cr"/></svg></button>').join('')+'</div>';
+    if(MQ.length)RH+='<div class="sh">Màquines</div><div class="card" style="padding:0;overflow:hidden">'+MQ.map(r=>{const h=HS.get(r.servei);return '<button type="button" class="res" '+(h&&h.rows.length?'data-sv="'+esc(r.servei)+'"':'data-cp="'+esc(r.cp)+'"')+'><span><b>'+esc(r.serie||r.servei)+'</b><small>'+esc(r.model||'')+'<br>'+esc(r.servei)+' · '+esc(cname(r)||r.client)+' · '+esc(r.cp)+' '+esc(pob(r.cp,GRP.get(r.cp)))+'</small></span>'+(h&&h.c12?'<i class="'+(h.alert?'al':'')+'">'+h.c12+' av.</i>':'')+'<svg class="i s"><use href="#i-cr"/></svg></button>'}).join('')+'</div>'}
+  $('pkr').innerHTML=RH;document.querySelectorAll('#pkb > .sh,#pkb > .card,#chist,#cesp').forEach(el=>el.classList.toggle('hidesr',!!v));
   const P=[...pobs.entries()].map(([p,L2])=>[p,L2.filter(([cp])=>!v||nz(cp+' '+p).includes(v)),L2.reduce((a,b)=>a+b[1].length,0)]).filter(x=>x[1].length).sort((a,b)=>b[2]-a[2]||a[0].localeCompare(b[0],'ca'));
   $('pkl').innerHTML=P.length?P.map(([p,L2,n])=>'<div class="pob"><div class="pobh"><span>'+esc(p)+'</span><small>'+fmt(n)+' màq.</small></div>'
     +L2.sort((a,b)=>b[1].length-a[1].length||(a[0]<b[0]?-1:1)).map(([cp,R])=>{const t=cnt(R,r=>r.tipus);return'<button type="button" data-cp="'+cp+'"><b>'+cp+'</b><span>'+[...t].map(([k,n])=>k+' '+n).join(' · ')+'</span><i>'+R.length+'</i><svg class="i s"><use href="#i-cr"/></svg></button>'}).join('')+'</div>').join('')
-    :'<div class="pemp">'+(rows.length?'Cap població coincideix amb la cerca.':'')+'</div>'}
+    :(RH?'':'<div class="pemp">'+(rows.length?'No hi ha cap resultat per a aquesta cerca.':'')+'</div>')}
 $('pkb').addEventListener('click',e=>{const m=e.target.closest('[data-more]');if(m){MORE[m.dataset.more]=1;renderPark();return}
   const b=e.target.closest('[data-cp]');if(b)detail(b.dataset.cp)});
-$('pkq').addEventListener('input',renderPark);
+let PKT=0;$('pkq').addEventListener('input',()=>{clearTimeout(PKT);PKT=setTimeout(renderPark,180)});
 function detail(cp){const L2=GRP.get(cp)||[];$('dett').textContent=cp+' · '+pob(cp,L2);const cl=new Set(L2.map(r=>r.client)).size;
   $('dets').textContent=L2.length+' màquines · '+cl+' client'+(cl===1?'':'s');
   $('detb').innerHTML=machines(L2)+(hasLL(CPS.get(cp))?'<button class="btn" type="button" id="detm">Veure aquest CP al mapa</button>':'');$('det').classList.add('on');$('detb').scrollTop=0;
@@ -716,7 +727,7 @@ instUI();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Comprovació de versió: si n'hi ha una de nova, buida la memòria cau i recarrega sola
-const APPV='4.4';
+const APPV='4.5';
 (async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==APPV&&sessionStorage.getItem('upd')!==v){sessionStorage.setItem('upd',v);
     try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('parc-tec')).map(k=>caches.delete(k)))}catch(e){}
