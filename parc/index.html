@@ -172,7 +172,7 @@ svg.s{width:17px;height:17px}
   <button class="go" type="submit">Entrar</button><div class="err" id="lerr"></div>
   <button class="inst hide" type="button"><svg class="i s"><use href="#i-dl"/></svg>Instal·lar l'app al mòbil</button>
   <p class="note">Si has oblidat la contrasenya, demana al teu gestor que te la restableixi.</p>
-  <p class="ver">Versió 4.5 · 04/12</p>
+  <p class="ver">Versió 4.6 · 04/12</p>
  </form>
  <form id="fpw" class="hide" autocomplete="off">
   <img class="logo" src="logo-solitium.png" alt="Grupo Solitium">
@@ -727,7 +727,7 @@ instUI();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Comprovació de versió: si n'hi ha una de nova, buida la memòria cau i recarrega sola
-const APPV='4.5';
+const APPV='4.6';
 (async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==APPV&&sessionStorage.getItem('upd')!==v){sessionStorage.setItem('upd',v);
     try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('parc-tec')).map(k=>caches.delete(k)))}catch(e){}
