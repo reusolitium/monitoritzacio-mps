@@ -131,13 +131,22 @@ svg.s{width:17px;height:17px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}.chip{background:var(--card);border-radius:999px;padding:5px 10px;font-size:13px;color:var(--ink)}.chip.al{background:var(--red);color:#fff;font-weight:600}.chip.c{background:rgba(37,105,138,.1);color:var(--blue)}
 .hav{background:var(--card);border-radius:14px;margin-top:12px;overflow:hidden}.havh{display:flex;align-items:baseline;gap:10px;padding:12px 16px 6px}.havh span{flex:1;color:var(--blue);font-weight:600}.havh small{color:var(--mut);font-size:12px}
 .hsym{padding:0 16px 8px;color:var(--mut);font-size:13.5px}.hac{padding:10px 16px;border-top:.5px solid var(--sep)}.hacm{font-size:12.5px;color:var(--mut);margin-bottom:3px}.hact{font-size:15px;white-space:pre-wrap}.mut{color:var(--mut)}
-.res{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px 11px 16px;border-top:.5px solid var(--sep)}.res:first-child{border-top:0}.res span{flex:1;min-width:0}.res b{display:block;font-weight:600;font-size:15.5px}.res small{display:block;color:var(--mut);font-size:13px;margin-top:1px}.res i{font-style:normal;font-weight:600;color:var(--ink);font-size:14px}.res i.al{color:var(--red)}.res svg{color:#c7c7cc}
+.res{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px 11px 16px;border-top:.5px solid var(--sep)}.res:first-child{border-top:0}.res>span{flex:1;min-width:0}.res b{display:block;font-weight:600;font-size:15.5px}.res small{display:block;color:var(--mut);font-size:13px;margin-top:1px}.res i{font-style:normal;font-weight:600;color:var(--ink);font-size:14px}.res i.al{color:var(--red)}.res svg{color:#c7c7cc}
 .hidesr{display:none!important}
 .seg{display:flex;gap:8px;margin:12px 0 0;overflow-x:auto;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
 .seg button{flex:none;padding:7px 14px;border-radius:999px;background:var(--card);font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap}.seg button small{color:var(--mut);font-weight:500;margin-left:2px}
 .seg button.on{background:var(--blue);color:#fff}.seg button.on small{color:rgba(255,255,255,.8)}
 .shback{display:flex;align-items:center;gap:2px;color:var(--blue);font-size:15px;margin:0 0 8px -4px}
 .alb{font-style:normal;color:var(--red);font-weight:600;font-size:13px}
+.pill{display:inline-block;color:#fff;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:600;margin:2px 4px 0 0;line-height:1.5;letter-spacing:.1px}
+.pls{display:flex;flex-wrap:wrap;margin-top:3px}.res .pls{margin-top:4px}
+.bd{display:inline-flex;align-items:center;gap:4px;margin-right:6px;font-size:12.5px;color:var(--ink)}.bd b{width:9px;height:9px;border-radius:50%;display:inline-block}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.vis{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:10px}.vh{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;margin:4px 0 6px}.vh:not(:first-child){margin-top:12px}
+.stk{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px}.stk i{display:block;min-width:4px}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:7px;font-size:13px}.lgd span{display:inline-flex;align-items:center;gap:5px}.lgd b{width:10px;height:10px;border-radius:3px;display:inline-block}.lgd em{font-style:normal;color:var(--mut);font-weight:600}
+.vtags{margin-top:10px;display:flex;flex-wrap:wrap}
+.pob button span.pls{flex:1;margin:0}
 </style></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -177,7 +186,7 @@ svg.s{width:17px;height:17px}
   <button class="go" type="submit">Entrar</button><div class="err" id="lerr"></div>
   <button class="inst hide" type="button"><svg class="i s"><use href="#i-dl"/></svg>Instal·lar l'app al mòbil</button>
   <p class="note">Si has oblidat la contrasenya, demana al teu gestor que te la restableixi.</p>
-  <p class="ver">Versió 4.9 · 04/12</p>
+  <p class="ver">Versió 5.0 · 04/12</p>
  </form>
  <form id="fpw" class="hide" autocomplete="off">
   <img class="logo" src="logo-solitium.png" alt="Grupo Solitium">
@@ -475,19 +484,34 @@ function render(){
   renderPark()}
 
 // ---- fitxa d'un CP (al mapa) ----
+// ---------------- Colors per identificar d'un cop d'ull tipus, marques i clients especials ----------------
+const TYC={GD:'#25698a',GF:'#8b5cf6',PP:'#f59e0b','3D':'#14b8a6'};
+const BRC={'HP':'#0096d6','Ricoh':'#d71920','Epson':'#1e3a8a','Konica Minolta':'#0ea5e9','Canon':'#be123c','Sharp':'#f97316','Xerox':'#a21caf','Kyocera':'#64748b','Brother':'#334155','Lexmark':'#16a34a','OKI':'#facc15','Samsung':'#1d4ed8','Toshiba':'#ef4444','Olivetti':'#0d9488','Intimus':'#78716c'};
+const PAL=['#6366f1','#ec4899','#84cc16','#06b6d4','#a855f7','#eab308','#22c55e','#f43f5e','#0891b2','#9333ea'];
+const ESC={'Columbus':'#69b437','GISS':'#7c3aed','CTTI':'#f59e0b','Diputació de Barcelona':'#dc2626'};
+const colB=b=>BRC[b]||PAL[[...String(b)].reduce((a,c)=>a+c.charCodeAt(0),0)%PAL.length];
+const colT=t=>TYC[t]||'#94a3b8',colE=e=>ESC[e]||'#475569';
+const pill=(txt,c)=>'<span class="pill" style="background:'+c+'">'+esc(txt)+'</span>';
+const tyPills=m=>[...m].sort((a,b)=>b[1]-a[1]).map(([t,n])=>pill(t+' '+fmt(n),colT(t))).join('');
+// resum visual d'un grup de màquines (CP o client): barres apilades de tipus i de marques, clients especials i avisos
+function vis(L2){if(!L2.length)return'';const T=new Map(),B=new Map(),E=new Map();let al=0,av=0;
+  L2.forEach(r=>{T.set(r.tipus,(T.get(r.tipus)||0)+1);const b=r.marca||'Sense marca';B.set(b,(B.get(b)||0)+1);if(r.especial)E.set(r.especial,(E.get(r.especial)||0)+1);const h=HS.get(r.servei);if(h&&h.c12){av++;if(h.alert)al++}});
+  const stack=(M,col)=>{const A=[...M].sort((a,b)=>b[1]-a[1]);return '<div class="stk">'+A.map(([k,v])=>'<i style="flex:'+v+';background:'+col(k)+'" title="'+esc(k)+'"></i>').join('')+'</div><div class="lgd">'+A.slice(0,8).map(([k,v])=>'<span><b style="background:'+col(k)+'"></b>'+esc(k)+' <em>'+fmt(v)+'</em></span>').join('')+(A.length>8?'<span><em>+'+(A.length-8)+'</em></span>':'')+'</div>'};
+  return '<div class="vis"><div class="vh">Tipus de màquina</div>'+stack(T,colT)+'<div class="vh">Marques</div>'+stack(B,colB)
+   +(E.size||av?'<div class="vtags">'+[...E].map(([e,v])=>pill(e+' '+fmt(v),colE(e))).join('')+(av?pill((al?al+' amb molts avisos · ':'')+av+' amb avisos',al?'#dc2626':'#94a3b8'):'')+'</div>':'')+'</div>'}
 function machines(L2){   // agrupa per client → model
   const NC={};L2.forEach(r=>{const n=cname(r);if(n)NC[r.client||'']=n});
   const by=new Map(),SV=new Map();L2.forEach(r=>{const k=r.client||'';if(!by.has(k))by.set(k,new Map());const g=by.get(k),kk=[r.model,r.tipus,r.marca,r.especial].join('|');g.set(kk,(g.get(kk)||0)+1);const sk=k+'¦'+kk;if(!SV.has(sk))SV.set(sk,[]);if(r.servei)SV.get(sk).push(r.servei)});
   return[...by.entries()].map(([k,g])=>[k,g,[...g.values()].reduce((a,b)=>a+b,0)]).sort((a,b)=>b[2]-a[2]||a[0].localeCompare(b[0])).map(([k,g,n])=>
     '<div class="cl"><div class="clh"><span>'+(NC[k]?esc(NC[k])+'<span class="cc">'+esc(k)+'</span>':esc(k||'Sense codi de client'))+'</span><small>'+n+' màq.</small></div>'
-    +[...g.entries()].sort((a,b)=>b[1]-a[1]).map(([kk,q])=>{const [mo,ty,mk,es]=kk.split('|');return'<div class="ml"><span class="q">'+q+'×</span><span>'+esc(mo||'Model desconegut')+'<small>'+esc(ty)+(mk?' · '+esc(mk):'')+(es?' <span class="tag">'+esc(es)+'</span>':'')+'</small></span></div>'+histLines(SV.get(k+'¦'+kk)||[])}).join('')+'</div>').join('')}
+    +[...g.entries()].sort((a,b)=>b[1]-a[1]).map(([kk,q])=>{const [mo,ty,mk,es]=kk.split('|');return'<div class="ml"><span class="q">'+q+'×</span><span>'+esc(mo||'Model desconegut')+'<small>'+pill(ty,colT(ty))+(mk?'<span class="bd"><b style="background:'+colB(mk)+'"></b>'+esc(mk)+'</span>':'')+(es?pill(es,colE(es)):'')+'</small></span></div>'+histLines(SV.get(k+'¦'+kk)||[])}).join('')+'</div>').join('')}
 function showCP(cp,fly){const L2=GRP.get(cp)||[];const c=CPS.get(cp);
   if(SELCP&&MK.has(SELCP))MK.get(SELCP).setStyle({weight:1.5,color:'#fff'});SELCP=cp;if(MK.has(cp))MK.get(cp).setStyle({weight:4,color:'#0f172a'}).bringToFront();
   // primer, la llista de clients del CP (sense desplegar); el detall s'obre a la dreta de cada client
   const by=new Map();L2.forEach(r=>{const k=r.client||'';let o=by.get(k);if(!o){o={c:k,n:0,ty:new Map(),es:new Set(),al:0,r};by.set(k,o)}o.n++;o.ty.set(r.tipus,(o.ty.get(r.tipus)||0)+1);if(r.especial)o.es.add(r.especial);const h=HS.get(r.servei);if(h&&h.alert)o.al++});
   const C2=[...by.values()].sort((a,b)=>b.n-a.n);
-  $('shc').innerHTML='<h2>'+esc(cp)+'</h2><div class="pl">'+esc(pob(cp,L2))+' · '+L2.length+' màquines · '+C2.length+' client'+(C2.length===1?'':'s')+'</div>'
-   +'<div class="card" style="padding:0;overflow:hidden;margin-top:6px">'+C2.map(o=>{const nm=cname(o.r);return '<button type="button" class="res" data-clicp="'+esc(o.c)+'"><span><b>'+esc(nm||o.c||'Sense codi de client')+'</b><small>'+(nm?esc(o.c)+' · ':'')+[...o.ty].map(([t,n])=>t+' '+n).join(' · ')+[...o.es].map(e=>' <span class="tag">'+esc(e)+'</span>').join('')+'</small></span>'+(o.al?'<em class="alb">'+o.al+' ⚠</em>':'')+'<i>'+o.n+'</i><svg class="i s"><use href="#i-cr"/></svg></button>'}).join('')+'</div>';
+  $('shc').innerHTML='<h2>'+esc(cp)+'</h2><div class="pl">'+esc(pob(cp,L2))+' · '+L2.length+' màquines · '+C2.length+' client'+(C2.length===1?'':'s')+'</div>'+vis(L2)
+   +'<div class="card" style="padding:0;overflow:hidden;margin-top:6px">'+C2.map(o=>{const nm=cname(o.r);return '<button type="button" class="res" data-clicp="'+esc(o.c)+'"><span><b>'+esc(nm||o.c||'Sense codi de client')+'</b><small>'+(nm?esc(o.c):'')+'</small><span class="pls">'+tyPills(o.ty)+[...o.es].map(e=>pill(e,colE(e))).join('')+'</span></span>'+(o.al?'<em class="alb">'+o.al+' ⚠</em>':'')+'<i>'+o.n+'</i><svg class="i s"><use href="#i-cr"/></svg></button>'}).join('')+'</div>';
   $('sheet').classList.add('on');$('sheet').scrollTop=0;
   if(fly&&hasLL(c))map.flyTo([c[2],c[3]],Math.max(map.getZoom(),13),{duration:.6})}
 function showClientCP(cp,c){const L2=(GRP.get(cp)||[]).filter(r=>(r.client||'')===c);if(!L2.length){showCP(cp,false);return}const nm=cname(L2[0]);
@@ -517,8 +541,8 @@ $('loc').onclick=()=>{if(!navigator.geolocation){toast('Aquest dispositiu no per
   ()=>toast('No s\'ha pogut obtenir la ubicació. Revisa els permisos.'),{enableHighAccuracy:true,timeout:10000})};
 
 // ---------------- El meu parc ----------------
-function bars(m,lim,id){const E=[...m.entries()].sort((a,b)=>b[1]-a[1]);const mx=E.length?E[0][1]:1;const all=E.length<=lim+1;
-  const h=(all?E:E.slice(0,lim)).map(([k,n])=>'<div class="bar"><span>'+esc(k)+'</span><i><em style="width:'+Math.max(2,n/mx*100)+'%"></em></i><b>'+fmt(n)+'</b></div>').join('');
+function bars(m,lim,id){const E=[...m.entries()].sort((a,b)=>b[1]-a[1]);const mx=E.length?E[0][1]:1;const all=E.length<=lim+1;const col=id==='ty'?colT:id==='mk'?colB:id==='es'?colE:()=>'var(--blue)';
+  const h=(all?E:E.slice(0,lim)).map(([k,n])=>'<div class="bar"><span><b class="dot" style="background:'+col(k)+'"></b>'+esc(k)+'</span><i><em style="width:'+Math.max(2,n/mx*100)+'%;background:'+col(k)+'"></em></i><b>'+fmt(n)+'</b></div>').join('');
   return h+(all?'':'<button class="more" type="button" data-more="'+id+'">Veure totes ('+E.length+')<svg class="i s"><use href="#i-cr"/></svg></button>')}
 const cnt=(rows,f)=>{const m=new Map();rows.forEach(r=>{const k=f(r);if(k)m.set(k,(m.get(k)||0)+1)});return m};
 let MORE={};
@@ -553,14 +577,14 @@ function renderPark(){if(!DATA)return;const rows=VR();
   $('pkr').innerHTML=RH;
   const PP=show('cp')?(srch&&SEG==='tot'?P.slice(0,3):P):[];
   $('pkl').innerHTML=(PP.length?PP.map(([p,L2,n])=>'<div class="pob"><div class="pobh"><span>'+esc(p)+'</span><small>'+fmt(n)+' màq.</small></div>'
-    +L2.sort((a,b)=>b[1].length-a[1].length||(a[0]<b[0]?-1:1)).map(([cp,R])=>{const t=cnt(R,r=>r.tipus);return'<button type="button" data-cp="'+cp+'"><b>'+cp+'</b><span>'+[...t].map(([k,n])=>k+' '+n).join(' · ')+'</span><i>'+R.length+'</i><svg class="i s"><use href="#i-cr"/></svg></button>'}).join('')+'</div>').join('')
+    +L2.sort((a,b)=>b[1].length-a[1].length||(a[0]<b[0]?-1:1)).map(([cp,R])=>{const t=cnt(R,r=>r.tipus);return'<button type="button" data-cp="'+cp+'"><b>'+cp+'</b><span class="pls">'+tyPills(t)+'</span><i>'+R.length+'</i><svg class="i s"><use href="#i-cr"/></svg></button>'}).join('')+'</div>').join('')
     +(srch&&SEG==='tot'&&P.length>3?'<div class="card" style="padding:0;margin-top:12px">'+more('cp',P.length).replace('Veure\'ls tots','Veure totes les poblacions')+'</div>':''):'')
     +(srch&&!C2.length&&!MQ.length&&!P.length?'<div class="pemp">No hi ha cap resultat per a aquesta cerca.</div>':'')}
 let SEG='tot',SEGAUTO=true;
 // fitxa d'un client: tots els seus codis postals i les seves màquines a cadascun
 function detailClient(c){const R=VR().filter(r=>r.client===c);if(!R.length)return;const nm=cname(R[0]);const by=new Map();R.forEach(r=>{if(!by.has(r.cp))by.set(r.cp,[]);by.get(r.cp).push(r)});
   $('dett').textContent=nm||c;$('dets').textContent=(nm?c+' · ':'')+R.length+' màquines · '+by.size+' codi'+(by.size===1?'':'s')+' postal'+(by.size===1?'':'s');
-  $('detb').innerHTML=[...by.entries()].sort((a,b)=>b[1].length-a[1].length).map(([cp,L2])=>'<div class="sh" style="display:flex;justify-content:space-between;align-items:center"><span>'+esc(cp)+' · '+esc(pob(cp,GRP.get(cp)))+' · '+L2.length+' màq.</span><button type="button" data-cp="'+esc(cp)+'" style="color:var(--blue);text-transform:none;letter-spacing:0;font-size:13px">Tot el CP ›</button></div>'+machines(L2).replace('<div class="cl">','<div class="cl" style="margin-top:0">')).join('');
+  $('detb').innerHTML=vis(R)+[...by.entries()].sort((a,b)=>b[1].length-a[1].length).map(([cp,L2])=>'<div class="sh" style="display:flex;justify-content:space-between;align-items:center"><span>'+esc(cp)+' · '+esc(pob(cp,GRP.get(cp)))+' · '+L2.length+' màq.</span><button type="button" data-cp="'+esc(cp)+'" style="color:var(--blue);text-transform:none;letter-spacing:0;font-size:13px">Tot el CP ›</button></div>'+machines(L2).replace('<div class="cl">','<div class="cl" style="margin-top:0">')).join('');
   $('det').classList.add('on');$('detb').scrollTop=0}
 $('detb').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b){e.stopPropagation();if(DETFROM==='map'){$('det').classList.remove('on');DETFROM='';$('detx').lastChild.textContent='Parc';setPage('map');showCP(b.dataset.cp,false)}else detail(b.dataset.cp)}});
 $('pkb').addEventListener('click',e=>{const m=e.target.closest('[data-more]');if(m){MORE[m.dataset.more]=1;renderPark();return}
@@ -570,14 +594,14 @@ $('pkb').addEventListener('click',e=>{const m=e.target.closest('[data-more]');if
 let PKT=0;$('pkq').addEventListener('input',()=>{if(!$('pkq').value){SEG='tot';SEGAUTO=true}clearTimeout(PKT);PKT=setTimeout(renderPark,180)});
 function detail(cp){const L2=GRP.get(cp)||[];if(DETFROM!=='map'){$('detx').lastChild.textContent='Parc'}$('dett').textContent=cp+' · '+pob(cp,L2);const cl=new Set(L2.map(r=>r.client)).size;
   $('dets').textContent=L2.length+' màquines · '+cl+' client'+(cl===1?'':'s');
-  $('detb').innerHTML=machines(L2)+(hasLL(CPS.get(cp))?'<button class="btn" type="button" id="detm">Veure aquest CP al mapa</button>':'');$('det').classList.add('on');$('detb').scrollTop=0;
+  $('detb').innerHTML=vis(L2)+machines(L2)+(hasLL(CPS.get(cp))?'<button class="btn" type="button" id="detm">Veure aquest CP al mapa</button>':'');$('det').classList.add('on');$('detb').scrollTop=0;
   const bm=$('detm');if(bm)bm.onclick=()=>{setPage('map');showCP(cp,true)}}
 let DETFROM='';
 // desglossament d'un client en un CP, a la pestanya «El meu parc» (des del mapa: «Tornar» porta al mapa)
 function openClientCP(cp,c){const L2=(GRP.get(cp)||[]).filter(r=>(r.client||'')===c);if(!L2.length)return;const nm=cname(L2[0]);
   setPage('park');DETFROM='map';$('detx').lastChild.textContent='Mapa';
   $('dett').textContent=nm||c||'Sense codi de client';$('dets').textContent=(nm?c+' · ':'')+cp+' '+pob(cp,GRP.get(cp))+' · '+L2.length+' màquines';
-  $('detb').innerHTML=machines(L2).replace(/<div class="clh">.*?<\/div>/,'')+'<button class="btn" type="button" data-cp="'+esc(cp)+'">Veure tots els clients del CP '+esc(cp)+'</button>';
+  $('detb').innerHTML=vis(L2)+machines(L2).replace(/<div class="clh">.*?<\/div>/,'')+'<button class="btn" type="button" data-cp="'+esc(cp)+'">Veure tots els clients del CP '+esc(cp)+'</button>';
   $('det').classList.add('on');$('detb').scrollTop=0}
 $('detx').onclick=()=>{$('det').classList.remove('on');if(DETFROM==='map'){DETFROM='';$('detx').lastChild.textContent='Parc';setPage('map')}};
 
@@ -770,7 +794,7 @@ instUI();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Comprovació de versió: si n'hi ha una de nova, buida la memòria cau i recarrega sola
-const APPV='4.9';
+const APPV='5.0';
 (async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==APPV&&sessionStorage.getItem('upd')!==v){sessionStorage.setItem('upd',v);
     try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('parc-tec')).map(k=>caches.delete(k)))}catch(e){}
