@@ -170,7 +170,7 @@ svg.s{width:17px;height:17px}
   <button class="go" type="submit">Entrar</button><div class="err" id="lerr"></div>
   <button class="inst hide" type="button"><svg class="i s"><use href="#i-dl"/></svg>Instal·lar l'app al mòbil</button>
   <p class="note">Si has oblidat la contrasenya, demana al teu gestor que te la restableixi.</p>
-  <p class="ver">Versió 4.0 · 03/12</p>
+  <p class="ver">Versió 4.1 · 04/12</p>
  </form>
  <form id="fpw" class="hide" autocomplete="off">
   <img class="logo" src="logo-solitium.png" alt="Grupo Solitium">
@@ -222,12 +222,12 @@ svg.s{width:17px;height:17px}
    <form id="nfm" class="hide" autocomplete="off" style="padding:0 16px 14px"><input class="inp" id="npw" type="password" autocomplete="current-password" placeholder="La teva contrasenya"><button class="btnp" type="submit" style="margin-top:10px;padding:12px;font-size:16px">Activar</button></form></div>
   <div id="xcard" class="hide"><div class="sh">Administració</div>
    <div class="grp"><div class="stx" style="color:var(--mut);font-size:14px"><span>Tria l'Excel de Navision (columnes «Nº cliente» i «Nombre»). Els noms es xifren en aquest dispositiu per a cada tècnic; a Supabase només hi arriba el text xifrat.</span></div>
-    <label class="file"><span class="ico g"><svg class="i"><use href="#i-doc"/></svg></span><span id="xfn">Triar el fitxer…</span><svg class="i s" style="color:#c7c7cc"><use href="#i-cr"/></svg><input id="xfile" type="file" accept=".xlsx,.xls,.csv"></label>
+    <label class="file"><span class="ico g"><svg class="i"><use href="#i-doc"/></svg></span><span id="xfn">Triar el fitxer…</span><svg class="i s" style="color:#c7c7cc"><use href="#i-cr"/></svg><input id="xfile" type="file" accept=".xlsx,.xls,.csv,.txt"></label>
     <button class="row act" id="xbtn" type="button"><span class="ico b"><svg class="i"><use href="#i-shield"/></svg></span><span>Xifrar i pujar els noms</span></button>
     <div id="xlog"></div></div>
    <div class="sh">Historial d'avisos</div>
    <div class="grp"><div class="stx" style="color:var(--mut);font-size:14px"><span id="hinfo">Puja l'exportació «Detalle acciones» (i, si vols, la de sol·licituds amb el símptoma).</span></div>
-    <label class="file"><span class="ico g"><svg class="i"><use href="#i-doc"/></svg></span><span id="hfn">Triar els fitxers…</span><svg class="i s" style="color:#c7c7cc"><use href="#i-cr"/></svg><input id="hfile" type="file" accept=".xlsx,.xls" multiple></label>
+    <label class="file"><span class="ico g"><svg class="i"><use href="#i-doc"/></svg></span><span id="hfn">Triar els fitxers…</span><svg class="i s" style="color:#c7c7cc"><use href="#i-cr"/></svg><input id="hfile" type="file" accept=".xlsx,.xls,.csv,.txt" multiple></label>
     <button class="row act" id="hbtn" type="button"><span class="ico b"><svg class="i"><use href="#i-ref"/></svg></span><span>Pujar l'historial</span></button>
     <div id="hlog" style="font-size:14px;padding:0 16px 12px"></div></div></div>
   <div class="sh">&nbsp;</div>
@@ -397,8 +397,7 @@ $('nfm').onsubmit=async e=>{e.preventDefault();NERR='';const pw=$('npw').value,b
 // ---------------- Administrador: xifrar i pujar els noms per a cada tècnic ----------------
 function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='xlsx.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 async function readNames(f){const M=new Map();const key=s=>nz(s).replace(/ /g,'');
-  let rows;if(/\.csv$/i.test(f.name)){const tx=await f.text();await loadXLSX();rows=XLSX.utils.sheet_to_json(XLSX.read(tx,{type:'string'}).Sheets[XLSX.read(tx,{type:'string'}).SheetNames[0]],{defval:''})}
-  else{await loadXLSX();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});rows=[];wb.SheetNames.forEach(n=>rows.push(...XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:''})))}
+  await loadXLSX();const wb=await readBook(f);let rows=[];wb.SheetNames.forEach(n=>rows.push(...XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:''})));
   if(!rows.length)throw new Error('El fitxer és buit');const H=Object.keys(rows[0]);
   const hc=H.find(h=>['client','nocliente','ncliente','nºcliente','codiclient'].includes(key(h)))||H.find(h=>/client/i.test(h)&&!/nom|name/i.test(h));
   const hn=H.find(h=>['nom','nombre','nomclient','name'].includes(key(h)));
@@ -603,9 +602,16 @@ function topHist(){const vis=new Set(VR().map(r=>r.servei));const L2=[...HS.entr
   $('chist').classList.toggle('hide',!L2.length);$('bhist').innerHTML=L2.map(([s,o])=>hLine(s,o)).join('')}
 
 // ---- ADMIN: pujar l'historial (incremental) ----
+async function readBook(f){const buf=await f.arrayBuffer();
+  if(!/\.(csv|txt)$/i.test(f.name))return XLSX.read(buf,{type:'array',cellDates:true});
+  let t=new TextDecoder('utf-8').decode(buf);if(/\uFFFD/.test(t))t=new TextDecoder('windows-1252').decode(buf);t=t.replace(/^\uFEFF/,'');
+  const h=t.slice(0,t.indexOf('\n')>0?t.indexOf('\n'):t.length);const FS=[';','\t',',','|'].sort((a,b)=>h.split(b).length-h.split(a).length)[0];
+  return XLSX.read(t,{type:'string',FS,raw:true})}
 async function readHistFiles(files,log){const A=[],SY=new Map();await loadXLSX();
-  for(const f of files){log('Llegint '+f.name+'…');const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
-    for(const sn of wb.SheetNames){const R=XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:'',raw:true});if(!R.length)continue;const H=Object.keys(R[0]);
+  for(const f of files){log('Llegint '+f.name+'…');const wb=await readBook(f);
+    for(const sn of wb.SheetNames){let R=XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:'',raw:true});if(!R.length)continue;
+      const STD=['Id acción','Id servicio','Id aviso','Fecha acción','Descripción tarea','Id técnico','Nombre técnico','Horas totales','Descripción trabajo','Nº Avís','Nº Aviso','Síntoma'],kn=x=>nz(x).replace(/[^a-z0-9]/g,'');
+      const MAPH=new Map(Object.keys(R[0]).map(h=>[h,STD.find(s=>kn(s)===kn(h))||h]));R=R.map(r=>{const o={};for(const k in r)o[MAPH.get(k)]=r[k];return o});const H=Object.keys(R[0]);
       if(H.includes('Id acción')&&H.includes('Id servicio')){R.forEach(r=>A.push(r))}
       else if((H.includes('Nº Avís')||H.includes('Nº Aviso'))&&H.includes('Síntoma')){const ka=H.includes('Nº Avís')?'Nº Avís':'Nº Aviso';R.forEach(r=>{const s=String(r['Síntoma']||'').trim();if(s)SY.set(String(r[ka]).replace(/\s+/g,'').trim(),s)})}}}
   return {A,SY}}
