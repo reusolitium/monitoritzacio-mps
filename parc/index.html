@@ -177,7 +177,7 @@ svg.s{width:17px;height:17px}
   <button class="go" type="submit">Entrar</button><div class="err" id="lerr"></div>
   <button class="inst hide" type="button"><svg class="i s"><use href="#i-dl"/></svg>Instal·lar l'app al mòbil</button>
   <p class="note">Si has oblidat la contrasenya, demana al teu gestor que te la restableixi.</p>
-  <p class="ver">Versió 4.8 · 04/12</p>
+  <p class="ver">Versió 4.9 · 04/12</p>
  </form>
  <form id="fpw" class="hide" autocomplete="off">
   <img class="logo" src="logo-solitium.png" alt="Grupo Solitium">
@@ -493,7 +493,7 @@ function showCP(cp,fly){const L2=GRP.get(cp)||[];const c=CPS.get(cp);
 function showClientCP(cp,c){const L2=(GRP.get(cp)||[]).filter(r=>(r.client||'')===c);if(!L2.length){showCP(cp,false);return}const nm=cname(L2[0]);
   $('shc').innerHTML='<button type="button" class="shback"><svg class="i s"><use href="#i-cl"/></svg>'+esc(cp)+' · '+esc(pob(cp,GRP.get(cp)))+'</button><h2 style="font-size:22px">'+esc(nm||c||'Sense codi de client')+'</h2><div class="pl">'+(nm?esc(c)+' · ':'')+L2.length+' màquines en aquest CP</div>'+machines(L2).replace(/<div class="clh">.*?<\/div>/,'');
   $('sheet').scrollTop=0}
-$('shc').addEventListener('click',e=>{const a=e.target.closest('[data-clicp]');if(a){showClientCP(SELCP,a.dataset.clicp);return}if(e.target.closest('.shback'))showCP(SELCP,false)});
+$('shc').addEventListener('click',e=>{const a=e.target.closest('[data-clicp]');if(a){openClientCP(SELCP,a.dataset.clicp);return}if(e.target.closest('.shback'))showCP(SELCP,false)});
 $('shx').onclick=()=>{if(SELCP&&MK.has(SELCP))MK.get(SELCP).setStyle({weight:1.5,color:'#fff'});SELCP=null;$('sheet').classList.remove('on')};
 
 // ---- cercador (només els CP del tècnic) ----
@@ -508,7 +508,7 @@ function search(){const v=nz(q.value);$('clr').style.display=q.value?'flex':'non
   sug.innerHTML=(r.length||crh)?crh+r.map(x=>'<button data-cp="'+x.cp+'"><b>'+x.cp+'</b><span>'+esc(x.p)+'</span><small>'+x.n+' màq.</small></button>').join(''):'<div class="emp">No tens cap màquina a «'+esc(q.value)+'».</div>';sug.style.display='block'}
 q.addEventListener('input',search);q.addEventListener('focus',search);
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=sug.querySelector('button');if(b)b.click()}});
-sug.addEventListener('click',e=>{const b=e.target.closest('button[data-cp]');if(!b)return;sug.style.display='none';q.blur();q.value=b.dataset.cp+' · '+pob(b.dataset.cp,GRP.get(b.dataset.cp));$('clr').style.display='flex';showCP(b.dataset.cp,true);if(b.dataset.cl)showClientCP(b.dataset.cp,b.dataset.cl)});
+sug.addEventListener('click',e=>{const b=e.target.closest('button[data-cp]');if(!b)return;sug.style.display='none';q.blur();q.value=b.dataset.cp+' · '+pob(b.dataset.cp,GRP.get(b.dataset.cp));$('clr').style.display='flex';showCP(b.dataset.cp,true);if(b.dataset.cl)setTimeout(()=>openClientCP(b.dataset.cp,b.dataset.cl),650)});
 $('clr').onclick=()=>{q.value='';search();q.focus()};
 $('loc').onclick=()=>{if(!navigator.geolocation){toast('Aquest dispositiu no permet saber la ubicació.');return}
   navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,ln=p.coords.longitude;let best=null,bd=1e9;
@@ -562,17 +562,24 @@ function detailClient(c){const R=VR().filter(r=>r.client===c);if(!R.length)retur
   $('dett').textContent=nm||c;$('dets').textContent=(nm?c+' · ':'')+R.length+' màquines · '+by.size+' codi'+(by.size===1?'':'s')+' postal'+(by.size===1?'':'s');
   $('detb').innerHTML=[...by.entries()].sort((a,b)=>b[1].length-a[1].length).map(([cp,L2])=>'<div class="sh" style="display:flex;justify-content:space-between;align-items:center"><span>'+esc(cp)+' · '+esc(pob(cp,GRP.get(cp)))+' · '+L2.length+' màq.</span><button type="button" data-cp="'+esc(cp)+'" style="color:var(--blue);text-transform:none;letter-spacing:0;font-size:13px">Tot el CP ›</button></div>'+machines(L2).replace('<div class="cl">','<div class="cl" style="margin-top:0">')).join('');
   $('det').classList.add('on');$('detb').scrollTop=0}
-$('detb').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b){e.stopPropagation();detail(b.dataset.cp)}});
+$('detb').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b){e.stopPropagation();if(DETFROM==='map'){$('det').classList.remove('on');DETFROM='';$('detx').lastChild.textContent='Parc';setPage('map');showCP(b.dataset.cp,false)}else detail(b.dataset.cp)}});
 $('pkb').addEventListener('click',e=>{const m=e.target.closest('[data-more]');if(m){MORE[m.dataset.more]=1;renderPark();return}
   const sg=e.target.closest('[data-seg]');if(sg){SEG=sg.dataset.seg;SEGAUTO=false;renderPark();$('pkb').scrollTop=0;return}
   const cl=e.target.closest('[data-cli]');if(cl){detailClient(cl.dataset.cli);return}
   const b=e.target.closest('[data-cp]');if(b)detail(b.dataset.cp)});
 let PKT=0;$('pkq').addEventListener('input',()=>{if(!$('pkq').value){SEG='tot';SEGAUTO=true}clearTimeout(PKT);PKT=setTimeout(renderPark,180)});
-function detail(cp){const L2=GRP.get(cp)||[];$('dett').textContent=cp+' · '+pob(cp,L2);const cl=new Set(L2.map(r=>r.client)).size;
+function detail(cp){const L2=GRP.get(cp)||[];if(DETFROM!=='map'){$('detx').lastChild.textContent='Parc'}$('dett').textContent=cp+' · '+pob(cp,L2);const cl=new Set(L2.map(r=>r.client)).size;
   $('dets').textContent=L2.length+' màquines · '+cl+' client'+(cl===1?'':'s');
   $('detb').innerHTML=machines(L2)+(hasLL(CPS.get(cp))?'<button class="btn" type="button" id="detm">Veure aquest CP al mapa</button>':'');$('det').classList.add('on');$('detb').scrollTop=0;
   const bm=$('detm');if(bm)bm.onclick=()=>{setPage('map');showCP(cp,true)}}
-$('detx').onclick=()=>$('det').classList.remove('on');
+let DETFROM='';
+// desglossament d'un client en un CP, a la pestanya «El meu parc» (des del mapa: «Tornar» porta al mapa)
+function openClientCP(cp,c){const L2=(GRP.get(cp)||[]).filter(r=>(r.client||'')===c);if(!L2.length)return;const nm=cname(L2[0]);
+  setPage('park');DETFROM='map';$('detx').lastChild.textContent='Mapa';
+  $('dett').textContent=nm||c||'Sense codi de client';$('dets').textContent=(nm?c+' · ':'')+cp+' '+pob(cp,GRP.get(cp))+' · '+L2.length+' màquines';
+  $('detb').innerHTML=machines(L2).replace(/<div class="clh">.*?<\/div>/,'')+'<button class="btn" type="button" data-cp="'+esc(cp)+'">Veure tots els clients del CP '+esc(cp)+'</button>';
+  $('det').classList.add('on');$('detb').scrollTop=0}
+$('detx').onclick=()=>{$('det').classList.remove('on');if(DETFROM==='map'){DETFROM='';$('detx').lastChild.textContent='Parc';setPage('map')}};
 
 // ---------------- Administrador: triar tècnic ----------------
 const tname=c=>NOMS[c]?NOMS[c]+' ('+c+')':'Tècnic '+c;
@@ -605,7 +612,8 @@ async function fetchHistMeta(){
     const offs=[];for(let o=1000;o<tot;o+=1000)offs.push(o);const pages=new Array(offs.length);let k=0;
     await Promise.all(Array.from({length:Math.min(6,offs.length)},async()=>{while(k<offs.length){const i=k++;pages[i]=(await getJ(base+offs[i]))[0]}}));
     const out=first.slice();pages.forEach(p=>{if(p)out.push(...p)});return out}catch(e){return null}}
-function buildHS(){HS=new Map();if(!HM)return;const now=Date.now(),d90=now-90*864e5;
+function buildHS(){HS=new Map();if(!HM)return;HM=HM.filter(r=>r.tipus==='Correctiu');   // només avisos correctius
+const now=Date.now(),d90=now-90*864e5;
   HM.forEach(r=>{let o=HS.get(r.servei);if(!o){o={rows:[],av:new Map()};HS.set(r.servei,o)}o.rows.push(r);
     if(r.tipus==='Correctiu'&&r.avis){const a=o.av.get(r.avis);const t=Date.parse(r.data);if(!a||t<a.t)o.av.set(r.avis,{t,sym:r.sym});}});
   HS.forEach(o=>{const A=[...o.av.values()].sort((a,b)=>a.t-b.t);o.c12=A.length;o.c90=A.filter(a=>a.t>=d90).length;o.last=o.rows.length?o.rows[0].data:'';
@@ -636,7 +644,7 @@ async function openHist(sv){const o=HS.get(sv);if(!o)return;const r0=(DATA?DATA.
      +R.map(r=>'<div class="hac"><div class="hacm">'+dCA(r.data)+' · '+esc(r.tec||'')+(r.hores?' · '+String(r.hores).replace('.',',')+' h':'')+(r.cats?' · '+esc(String(r.cats).replace(/;/g,', ')):'')+'</div><div class="hact" data-id="'+esc(r.id)+'">'+(TXC.has(r.id)?TXC.get(r.id):'<span class="mut">Carregant…</span>')+'</div></div>').join('')+'</div>'}).join('');
   $('hstb').innerHTML='<div class="chips">'+chips+'</div>'+body;$('hst').classList.add('on');$('hstb').scrollTop=0;
   // text xifrat: es demana i es desxifra al mòbil
-  try{const T=await rest('hist?select=id,lot,txt&codi=eq.'+encodeURIComponent(S.codi)+'&servei=eq.'+encodeURIComponent(sv));const td=new TextDecoder();
+  try{const T=await rest('hist?select=id,lot,txt&tipus=eq.Correctiu&codi=eq.'+encodeURIComponent(S.codi)+'&servei=eq.'+encodeURIComponent(sv));const td=new TextDecoder();
     for(const x of T){let h;if(!x.txt){h='<span class="mut">Text pendent: el gestor encara no l\'ha xifrat per a tu.</span>'}
       else{const k=await lotKey(x.lot);if(!k)h='<span class="mut">Per veure el text, activa la clau a Compte → Noms dels clients.</span>';
         else{try{const j=JSON.parse(td.decode(await aesDec(k,x.txt)));h=esc(j.t||'')+(j.n?'<small class="mut"> — '+esc(j.n)+'</small>':'')}catch(e){h='<span class="mut">No s\'ha pogut desxifrar.</span>'}}}
@@ -675,9 +683,9 @@ async function uploadHist(files,log){
   if(!A.length)throw new Error('No trobo cap fitxer «Detalle acciones» (columnes Id acción, Id servicio…)');
   const cut=new Date(Date.now()-HDAYS*864e5);cut.setUTCHours(0,0,0,0);
   let rows=A.map(r=>{const d=toD(r['Fecha acción']);return{id:String(r['Id acción']).trim(),servei:String(r['Id servicio']).trim(),avis:String(r['Id aviso']||'').trim(),d,tarea:r['Descripción tarea'],tec:String(r['Id técnico']||'').trim(),tn:String(r['Nombre técnico']||''),h:parseFloat(String(r['Horas totales']||'').replace(',','.'))||null,t:r['Descripción trabajo']}})
-    .filter(r=>r.id&&r.d&&r.d>=cut&&own.has(r.servei));
+    .filter(r=>r.id&&r.d&&r.d>=cut&&own.has(r.servei)&&TIPUS(r.tarea)==='Correctiu');   // només correctius
   const seenF=new Set();rows=rows.filter(r=>!seenF.has(r.id)&&seenF.add(r.id));
-  log('Accions del parc dels últims 12 mesos al fitxer: '+fmt(rows.length)+'. Mirant quines ja hi són…');
+  log('Accions correctives del parc dels últims 12 mesos al fitxer: '+fmt(rows.length)+'. Mirant quines ja hi són…');
   const minD=rows.reduce((m,r)=>r.d<m?r.d:m,new Date());const have=new Set((await allRows('hist?select=id&codi=eq.ADMIN&data=gte.'+dISO(minD))).map(x=>x.id));
   const nous=rows.filter(r=>!have.has(r.id));log('Noves: '+fmt(nous.length)+' (ja pujades: '+fmt(rows.length-nous.length)+').');
   const keys=new Map((await rest('claus_tecnic?select=codi,pub')).map(k=>[k.codi,k.pub]));
@@ -762,7 +770,7 @@ instUI();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Comprovació de versió: si n'hi ha una de nova, buida la memòria cau i recarrega sola
-const APPV='4.8';
+const APPV='4.9';
 (async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==APPV&&sessionStorage.getItem('upd')!==v){sessionStorage.setItem('upd',v);
     try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('parc-tec')).map(k=>caches.delete(k)))}catch(e){}
