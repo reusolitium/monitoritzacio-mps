@@ -170,7 +170,7 @@ svg.s{width:17px;height:17px}
   <button class="go" type="submit">Entrar</button><div class="err" id="lerr"></div>
   <button class="inst hide" type="button"><svg class="i s"><use href="#i-dl"/></svg>Instal·lar l'app al mòbil</button>
   <p class="note">Si has oblidat la contrasenya, demana al teu gestor que te la restableixi.</p>
-  <p class="ver">Versió 4.3 · 04/12</p>
+  <p class="ver">Versió 4.4 · 04/12</p>
  </form>
  <form id="fpw" class="hide" autocomplete="off">
   <img class="logo" src="logo-solitium.png" alt="Grupo Solitium">
@@ -617,10 +617,16 @@ async function readHistFiles(files,log){const A=[],SY=new Map();await loadXLSX()
   return {A,SY}}
 const toD=v=>{if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.floor(v)*864e5);return d}if(v instanceof Date)return new Date(Date.UTC(v.getFullYear(),v.getMonth(),v.getDate()));const s=String(v||'').trim();let m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);if(m)return new Date(Date.UTC(+m[1],m[2]-1,+m[3]));m=/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(s);if(m)return new Date(Date.UTC(+(m[3].length===2?'20'+m[3]:m[3]),m[2]-1,+m[1]));return null};
 async function allRows(path,log,lab){const out=[];for(let off=0;;off+=1000){const p=await rest(path+(path.includes('?')?'&':'?')+'limit=1000&offset='+off);out.push(...p);if(log&&out.length>=2000)log(lab+' '+fmt(out.length)+'…');if(p.length<1000)break}return out}
+// afegeix el símptoma als avisos que ja estan pujats i encara no en tenen
+async function applySym(SY,log){const G=new Map();SY.forEach((s,a)=>{if(!G.has(s))G.set(s,[]);G.get(s).push(a)});let n=0,tot=SY.size;
+  for(const [s,L2] of G){for(let i=0;i<L2.length;i+=150){const inL='('+L2.slice(i,i+150).map(a=>'"'+a.replace(/"/g,'')+'"').join(',')+')';
+    await rest('hist?sym=is.null&avis=in.'+encodeURIComponent(inL),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({sym:s})});n+=Math.min(150,L2.length-i);log('Afegint símptomes… '+fmt(n)+' / '+fmt(tot))}}}
 async function uploadHist(files,log){
   if(!DATA||!DATA.rows.length||!('servei' in DATA.rows[0]))throw new Error('Primer cal tenir carregat tot el parc (amb el Nº de servei). Prem «Actualitzar les dades».');
   const own=new Map();DATA.rows.forEach(r=>{if(r.servei)own.set(r.servei,r.codi)});
-  const {A,SY}=await readHistFiles(files,log);if(!A.length)throw new Error('No trobo cap fitxer «Detalle acciones» (columnes Id acción, Id servicio…)');
+  const {A,SY}=await readHistFiles(files,log);
+  if(!A.length&&SY.size){try{await applySym(SY,log)}catch(e){throw new Error(/40[13]|permission|policy/i.test(e.message)?'Per afegir els símptomes, primer executa 6_simptomes.sql a Supabase.':e.message)}return {sym:SY.size}}
+  if(!A.length)throw new Error('No trobo cap fitxer «Detalle acciones» (columnes Id acción, Id servicio…)');
   const cut=new Date(Date.now()-HDAYS*864e5);cut.setUTCHours(0,0,0,0);
   let rows=A.map(r=>{const d=toD(r['Fecha acción']);return{id:String(r['Id acción']).trim(),servei:String(r['Id servicio']).trim(),avis:String(r['Id aviso']||'').trim(),d,tarea:r['Descripción tarea'],tec:String(r['Id técnico']||'').trim(),tn:String(r['Nombre técnico']||''),h:parseFloat(String(r['Horas totales']||'').replace(',','.'))||null,t:r['Descripción trabajo']}})
     .filter(r=>r.id&&r.d&&r.d>=cut&&own.has(r.servei));
@@ -664,11 +670,12 @@ async function uploadHist(files,log){
   await rest('hist?data=lt.'+dISO(cut),{method:'DELETE',headers:{Prefer:'return=minimal'}});
   const maxD=rows.reduce((m,r)=>r.d>m?r.d:m,new Date(0));
   await rest('hist_estat?on_conflict=k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{k:'ultima',v:dISO(maxD)},{k:'pujada',v:new Date().toISOString()}])});
+  if(SY.size){try{await applySym(SY,log)}catch(e){}}   // també als avisos pujats abans
   const sense=[...new Set(nous.map(r=>own.get(r.servei)).filter(c=>!keys.has(c)))];
   return {nous:nous.length,ja:rows.length-nous.length,nre,maxD:dISO(maxD),sense}}
 $('hbtn').onclick=async()=>{const F=[...$('hfile').files];if(!F.length){toast('Tria primer l\'exportació «Detalle acciones»');return}const b=$('hbtn'),lg=$('hlog');b.disabled=true;
   const log=t=>lg.innerHTML='<span style="color:var(--mut)">'+esc(t)+'</span>';
-  try{const r=await uploadHist(F,log);lg.innerHTML='<b style="color:#3f7a17">Fet.</b> '+fmt(r.nous)+' accions noves pujades'+(r.ja?' ('+fmt(r.ja)+' ja hi eren)':'')+'. Fins al '+dCA(r.maxD)+'.'
+  try{const r=await uploadHist(F,log);if(r.sym!==undefined){lg.innerHTML='<b style="color:#3f7a17">Fet.</b> Símptomes afegits a l\'historial ('+fmt(r.sym)+' avisos al fitxer).';$('hfile').value='';$('hfn').textContent='Triar els fitxers…';$('hfn').style.color='';refresh(true);b.disabled=false;return}lg.innerHTML='<b style="color:#3f7a17">Fet.</b> '+fmt(r.nous)+' accions noves pujades'+(r.ja?' ('+fmt(r.ja)+' ja hi eren)':'')+'. Fins al '+dCA(r.maxD)+'.'
      +(r.nre?'<br>'+fmt(r.nre)+' màquines tornades a xifrar per al seu tècnic actual.':'')+(r.sense.length?'<br><small>Sense clau (veuran el resum però no el text fins que entrin i tornis a pujar): '+r.sense.map(c=>esc(tname(c))).join(' · ')+'</small>':'');
     $('hfile').value='';$('hfn').textContent='Triar els fitxers…';$('hfn').style.color='';histInfo();refresh(true)}
   catch(e){lg.innerHTML='<span style="color:var(--red)">'+esc(e.message)+'</span>'}b.disabled=false};
@@ -709,7 +716,7 @@ instUI();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Comprovació de versió: si n'hi ha una de nova, buida la memòria cau i recarrega sola
-const APPV='4.3';
+const APPV='4.4';
 (async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==APPV&&sessionStorage.getItem('upd')!==v){sessionStorage.setItem('upd',v);
     try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('parc-tec')).map(k=>caches.delete(k)))}catch(e){}
