@@ -247,6 +247,8 @@ svg.s{width:17px;height:17px}
   <div class="lt"><h2>Compte</h2></div>
   <div class="sh">El meu compte</div>
   <div class="grp"><div class="row"><span>Nom</span><b id="an"></b></div><div class="row"><span>Codi de tècnic</span><b id="ac"></b></div><div class="row"><span>Dades del parc</span><b id="ad"></b></div></div>
+  <div id="icard"><div class="sh">App</div>
+  <div class="grp"><button class="row act inst" type="button"><span class="ico g"><svg class="i"><use href="#i-plus"/></svg></span><span>Afegir a la pantalla d'inici</span></button><div class="row hide" id="iok"><span class="ico g"><svg class="i"><use href="#i-ok"/></svg></span><span style="flex:1">Ja la tens a la pantalla d'inici</span></div></div></div>
   <div class="sh">Noms dels clients</div>
   <div class="grp"><div class="stx" id="nst"></div>
    <form id="nfm" class="hide" autocomplete="off" style="padding:0 16px 14px"><input class="inp" id="npw" type="password" autocomplete="current-password" placeholder="La teva contrasenya"><button class="btnp" type="submit" style="margin-top:10px;padding:12px;font-size:16px">Activar</button></form></div>
@@ -263,7 +265,6 @@ svg.s{width:17px;height:17px}
   <div class="sh">&nbsp;</div>
   <div class="grp">
    <button class="row act" id="bref" type="button"><span class="ico b"><svg class="i"><use href="#i-ref"/></svg></span><span>Actualitzar les dades</span></button>
-   <button class="row act inst hide" type="button"><span class="ico g"><svg class="i"><use href="#i-dl"/></svg></span><span>Afegir a la pantalla d'inici</span></button>
    <button class="row act" id="bpw" type="button"><span class="ico k"><svg class="i"><use href="#i-key"/></svg></span><span>Canviar la contrasenya</span></button>
   </div>
   <div class="grp" style="margin-top:26px"><button class="row red" id="bout" type="button">Tancar la sessió</button></div>
@@ -802,7 +803,7 @@ let DEFER=null;const UA=navigator.userAgent;
 const isIOS=/iphone|ipad|ipod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isStand=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isMobile=isIOS||/android/i.test(UA);
-function instUI(){const st=isStand();document.querySelectorAll('.inst').forEach(b=>b.classList.toggle('hide',st||(b.closest('#auth')&&!DEFER&&!isMobile)))}
+function instUI(){const st=isStand();$('iok').classList.toggle('hide',!st);document.querySelectorAll('.inst').forEach(b=>b.classList.toggle('hide',st||(b.closest('#auth')&&!DEFER&&!isMobile)))}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;instUI()});
 window.addEventListener('appinstalled',()=>{DEFER=null;instUI();toast('App instal·lada')});
 const IU=n=>'<svg class="i"><use href="#i-'+n+'"/></svg>';
@@ -818,7 +819,7 @@ instUI();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Comprovació de versió: si n'hi ha una de nova, buida la memòria cau i recarrega sola
-const APPV='5.2';
+const APPV='5.3';
 (async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==APPV&&sessionStorage.getItem('upd')!==v){sessionStorage.setItem('upd',v);
     try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('parc-tec')).map(k=>caches.delete(k)))}catch(e){}
