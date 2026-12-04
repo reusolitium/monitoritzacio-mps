@@ -136,6 +136,8 @@ svg.s{width:17px;height:17px}
 .seg{display:flex;gap:8px;margin:12px 0 0;overflow-x:auto;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
 .seg button{flex:none;padding:7px 14px;border-radius:999px;background:var(--card);font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap}.seg button small{color:var(--mut);font-weight:500;margin-left:2px}
 .seg button.on{background:var(--blue);color:#fff}.seg button.on small{color:rgba(255,255,255,.8)}
+.shback{display:flex;align-items:center;gap:2px;color:var(--blue);font-size:15px;margin:0 0 8px -4px}
+.alb{font-style:normal;color:var(--red);font-weight:600;font-size:13px}
 </style></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -175,7 +177,7 @@ svg.s{width:17px;height:17px}
   <button class="go" type="submit">Entrar</button><div class="err" id="lerr"></div>
   <button class="inst hide" type="button"><svg class="i s"><use href="#i-dl"/></svg>Instal·lar l'app al mòbil</button>
   <p class="note">Si has oblidat la contrasenya, demana al teu gestor que te la restableixi.</p>
-  <p class="ver">Versió 4.7 · 04/12</p>
+  <p class="ver">Versió 4.8 · 04/12</p>
  </form>
  <form id="fpw" class="hide" autocomplete="off">
   <img class="logo" src="logo-solitium.png" alt="Grupo Solitium">
@@ -481,10 +483,17 @@ function machines(L2){   // agrupa per client → model
     +[...g.entries()].sort((a,b)=>b[1]-a[1]).map(([kk,q])=>{const [mo,ty,mk,es]=kk.split('|');return'<div class="ml"><span class="q">'+q+'×</span><span>'+esc(mo||'Model desconegut')+'<small>'+esc(ty)+(mk?' · '+esc(mk):'')+(es?' <span class="tag">'+esc(es)+'</span>':'')+'</small></span></div>'+histLines(SV.get(k+'¦'+kk)||[])}).join('')+'</div>').join('')}
 function showCP(cp,fly){const L2=GRP.get(cp)||[];const c=CPS.get(cp);
   if(SELCP&&MK.has(SELCP))MK.get(SELCP).setStyle({weight:1.5,color:'#fff'});SELCP=cp;if(MK.has(cp))MK.get(cp).setStyle({weight:4,color:'#0f172a'}).bringToFront();
-  const cl=new Set(L2.map(r=>r.client)).size;
-  $('shc').innerHTML='<h2>'+esc(cp)+'</h2><div class="pl">'+esc(pob(cp,L2))+' · '+L2.length+' màquines · '+cl+' client'+(cl===1?'':'s')+'</div>'+machines(L2);
+  // primer, la llista de clients del CP (sense desplegar); el detall s'obre a la dreta de cada client
+  const by=new Map();L2.forEach(r=>{const k=r.client||'';let o=by.get(k);if(!o){o={c:k,n:0,ty:new Map(),es:new Set(),al:0,r};by.set(k,o)}o.n++;o.ty.set(r.tipus,(o.ty.get(r.tipus)||0)+1);if(r.especial)o.es.add(r.especial);const h=HS.get(r.servei);if(h&&h.alert)o.al++});
+  const C2=[...by.values()].sort((a,b)=>b.n-a.n);
+  $('shc').innerHTML='<h2>'+esc(cp)+'</h2><div class="pl">'+esc(pob(cp,L2))+' · '+L2.length+' màquines · '+C2.length+' client'+(C2.length===1?'':'s')+'</div>'
+   +'<div class="card" style="padding:0;overflow:hidden;margin-top:6px">'+C2.map(o=>{const nm=cname(o.r);return '<button type="button" class="res" data-clicp="'+esc(o.c)+'"><span><b>'+esc(nm||o.c||'Sense codi de client')+'</b><small>'+(nm?esc(o.c)+' · ':'')+[...o.ty].map(([t,n])=>t+' '+n).join(' · ')+[...o.es].map(e=>' <span class="tag">'+esc(e)+'</span>').join('')+'</small></span>'+(o.al?'<em class="alb">'+o.al+' ⚠</em>':'')+'<i>'+o.n+'</i><svg class="i s"><use href="#i-cr"/></svg></button>'}).join('')+'</div>';
   $('sheet').classList.add('on');$('sheet').scrollTop=0;
   if(fly&&hasLL(c))map.flyTo([c[2],c[3]],Math.max(map.getZoom(),13),{duration:.6})}
+function showClientCP(cp,c){const L2=(GRP.get(cp)||[]).filter(r=>(r.client||'')===c);if(!L2.length){showCP(cp,false);return}const nm=cname(L2[0]);
+  $('shc').innerHTML='<button type="button" class="shback"><svg class="i s"><use href="#i-cl"/></svg>'+esc(cp)+' · '+esc(pob(cp,GRP.get(cp)))+'</button><h2 style="font-size:22px">'+esc(nm||c||'Sense codi de client')+'</h2><div class="pl">'+(nm?esc(c)+' · ':'')+L2.length+' màquines en aquest CP</div>'+machines(L2).replace(/<div class="clh">.*?<\/div>/,'');
+  $('sheet').scrollTop=0}
+$('shc').addEventListener('click',e=>{const a=e.target.closest('[data-clicp]');if(a){showClientCP(SELCP,a.dataset.clicp);return}if(e.target.closest('.shback'))showCP(SELCP,false)});
 $('shx').onclick=()=>{if(SELCP&&MK.has(SELCP))MK.get(SELCP).setStyle({weight:1.5,color:'#fff'});SELCP=null;$('sheet').classList.remove('on')};
 
 // ---- cercador (només els CP del tècnic) ----
@@ -492,14 +501,14 @@ const q=$('q'),sug=$('sug');
 function search(){const v=nz(q.value);$('clr').style.display=q.value?'flex':'none';if(!v){sug.style.display='none';return}
   const w=v.split(' ');
   const cr=[];if(NM.size&&v.length>=3){const seen=new Set();VR().forEach(r=>{const n=cname(r);if(!n)return;const key=r.cp+'|'+r.client;if(seen.has(key))return;const k=nz(n+' '+r.client);if(w.every(t=>k.includes(t))){seen.add(key);cr.push({cp:r.cp,n,c:r.client})}})}
-  if(v.length>=5){const vv=v.toUpperCase().replace(/\s/g,'');VR().forEach(r=>{if(cr.length<20&&((r.servei&&r.servei.includes(vv))||(r.serie&&String(r.serie).toUpperCase().includes(vv))))cr.push({cp:r.cp,n:(r.serie||r.servei)+' · '+(r.model||''),c:r.client})})}
-  const crh=cr.slice(0,20).map(x=>'<button data-cp="'+x.cp+'"><b>'+x.cp+'</b><span>'+esc(x.n)+'<br><small style="margin:0">'+esc(pob(x.cp,GRP.get(x.cp)))+'</small></span></button>').join('');
+  if(v.replace(/\s/g,'').length>=4){const vv=q.value.toUpperCase().replace(/\s/g,'');const M2=[];VR().forEach(r=>{if(M2.length<20&&((r.servei&&r.servei.includes(vv))||(r.serie&&String(r.serie).toUpperCase().includes(vv))))M2.push({cp:r.cp,n:'Sèrie '+(r.serie||'—')+' · '+(r.model||''),c:r.client})});cr.unshift(...M2)}
+  const crh=cr.slice(0,20).map(x=>'<button data-cp="'+x.cp+'" data-cl="'+esc(x.c||'')+'"><b>'+x.cp+'</b><span>'+esc(x.n)+'<br><small style="margin:0">'+esc(pob(x.cp,GRP.get(x.cp)))+'</small></span></button>').join('');
   const r=[...GRP.keys()].map(cp=>({cp,p:pob(cp,GRP.get(cp)),n:GRP.get(cp).length})).filter(x=>{const k=nz(x.cp+' '+x.p);return w.every(t=>k.includes(t))})
     .sort((a,b)=>(a.cp.startsWith(v)?0:1)-(b.cp.startsWith(v)?0:1)||b.n-a.n).slice(0,30);
   sug.innerHTML=(r.length||crh)?crh+r.map(x=>'<button data-cp="'+x.cp+'"><b>'+x.cp+'</b><span>'+esc(x.p)+'</span><small>'+x.n+' màq.</small></button>').join(''):'<div class="emp">No tens cap màquina a «'+esc(q.value)+'».</div>';sug.style.display='block'}
 q.addEventListener('input',search);q.addEventListener('focus',search);
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=sug.querySelector('button');if(b)b.click()}});
-sug.addEventListener('click',e=>{const b=e.target.closest('button[data-cp]');if(!b)return;sug.style.display='none';q.blur();q.value=b.dataset.cp+' · '+pob(b.dataset.cp,GRP.get(b.dataset.cp));$('clr').style.display='flex';showCP(b.dataset.cp,true)});
+sug.addEventListener('click',e=>{const b=e.target.closest('button[data-cp]');if(!b)return;sug.style.display='none';q.blur();q.value=b.dataset.cp+' · '+pob(b.dataset.cp,GRP.get(b.dataset.cp));$('clr').style.display='flex';showCP(b.dataset.cp,true);if(b.dataset.cl)showClientCP(b.dataset.cp,b.dataset.cl)});
 $('clr').onclick=()=>{q.value='';search();q.focus()};
 $('loc').onclick=()=>{if(!navigator.geolocation){toast('Aquest dispositiu no permet saber la ubicació.');return}
   navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,ln=p.coords.longitude;let best=null,bd=1e9;
@@ -753,7 +762,7 @@ instUI();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Comprovació de versió: si n'hi ha una de nova, buida la memòria cau i recarrega sola
-const APPV='4.7';
+const APPV='4.8';
 (async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==APPV&&sessionStorage.getItem('upd')!==v){sessionStorage.setItem('upd',v);
     try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('parc-tec')).map(k=>caches.delete(k)))}catch(e){}
