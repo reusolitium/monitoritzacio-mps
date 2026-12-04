@@ -74,13 +74,13 @@ svg.s{width:17px;height:17px}
 .kpis div:first-child b{color:var(--blue)}
 .sh{margin:26px 16px 7px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
 .card{background:var(--card);border-radius:14px;padding:6px 16px}
-.bar{display:flex;align-items:center;gap:12px;padding:9px 0;font-size:15px;border-top:.5px solid var(--sep)}.bar:first-child{border-top:0}.bar span{width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{flex:1;height:6px;background:var(--fill);border-radius:3px;overflow:hidden}.bar i em{display:block;height:100%;background:var(--blue);border-radius:3px}.bar b{min-width:46px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.bar{display:flex;align-items:center;gap:12px;padding:9px 0;font-size:15px;border-top:.5px solid var(--sep)}.bar:first-child{border-top:0}.bar span{width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{flex:1;height:6px;background:var(--fill);border-radius:3px;overflow:hidden}.bar i em{display:block;height:100%;background:var(--blue);border-radius:3px}.bar>b{min-width:46px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 #besp .bar i em{background:var(--green)}
 .more{color:var(--blue);font-size:15px;padding:10px 0 8px;display:flex;align-items:center;gap:2px;border-top:.5px solid var(--sep);width:100%}
 .search2{display:flex;align-items:center;gap:8px;margin:26px 0 0;background:var(--fill);border-radius:11px;padding:0 10px;color:var(--mut)}
 #pkq{flex:1;border:0;outline:0;background:none;padding:10px 0;font-size:16px;color:var(--ink)}
 .pob{background:var(--card);border-radius:14px;margin-top:12px;overflow:hidden}.pobh{display:flex;justify-content:space-between;align-items:baseline;padding:13px 16px 8px;font-weight:600;font-size:17px}.pobh small{color:var(--mut);font-weight:400;font-size:14px}
-.pob button{display:flex;width:100%;align-items:center;gap:12px;border-top:.5px solid var(--sep);padding:12px 12px 12px 16px;text-align:left}.pob button b{min-width:56px;font-weight:600}.pob button span{flex:1;color:var(--mut);font-size:14px}.pob button i{font-style:normal;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}.pob button svg{color:#c7c7cc}
+.pob button{display:flex;width:100%;align-items:center;gap:12px;border-top:.5px solid var(--sep);padding:12px 12px 12px 16px;text-align:left}.pob button b{min-width:56px;font-weight:600}.pob button>span{flex:1;color:var(--mut);font-size:14px}.pob button i{font-style:normal;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}.pob button svg{color:#c7c7cc}
 .pemp{padding:40px 20px;text-align:center;color:var(--mut);font-size:15px}
 #det{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:2}#det.on{display:flex}
 #deth{display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top) + 8px) 8px 8px;border-bottom:.5px solid var(--sep)}
@@ -123,7 +123,8 @@ svg.s{width:17px;height:17px}
 .stp svg{color:var(--blue)}
 .hsl2{margin:0 0 6px 46px}
 #nav button{position:relative}#nbad{position:absolute;top:4px;left:calc(50% + 6px);min-width:8px;height:8px;border-radius:5px;background:var(--red)}
-#bhist .hsd{min-width:0}#bhist .hsd .at{display:block;color:var(--ink);font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bhist .hsv.al .at b{color:var(--red)}#bhist .hsd small{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0 2px}
+#bhist .hsd{min-width:0}
+.avc{padding:0!important;overflow:hidden}.avr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px 11px 14px;border-top:.5px solid var(--sep)}.avr:first-child{border-top:0}.avn{flex:none;width:34px;height:34px;border-radius:50%;background:#e9e9ee;color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}.avr.hot .avn{background:var(--red);color:#fff}.avt{flex:1;min-width:0}.avt b{display:block;font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.avt small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.avr svg{color:#c7c7cc}.avh{color:var(--mut);font-size:12.5px;margin:6px 16px 0}#bhist .hsd .at{display:block;color:var(--ink);font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bhist .hsv.al .at b{color:var(--red)}#bhist .hsd small{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0 2px}
 #rlg{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + var(--nav) + 16px);z-index:999;border-radius:12px;padding:8px 10px;font-size:11.5px;box-shadow:0 2px 14px rgba(0,0,0,.14);line-height:1.5}#rlg b{display:block;font-size:11px;color:var(--mut);font-weight:600;margin-bottom:2px}#rlg span{display:flex;align-items:center;gap:6px;white-space:nowrap}#rlg i{width:11px;height:11px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 .5px rgba(0,0,0,.25)}#rlg em{font-style:normal;color:var(--mut)}#rlg.min span{display:none}
 .hsv{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px 8px 12px;margin-top:6px;border-radius:10px;background:var(--bg);font-size:13.5px}
 .hsv.al{background:#fdecea}.hsv .hsn{font-weight:600;min-width:74px}.hsv .hsd{flex:1;color:var(--mut)}.hsv.al .hsd b{color:var(--red)}.hsv .hsl{color:var(--mut);font-size:12px}.hsv svg{color:#c7c7cc}
@@ -141,7 +142,7 @@ svg.s{width:17px;height:17px}
 .seg button.on{background:var(--blue);color:#fff}.seg button.on small{color:rgba(255,255,255,.8)}
 .shback{display:flex;align-items:center;gap:2px;color:var(--blue);font-size:15px;margin:0 0 8px -4px}
 .alb{font-style:normal;color:var(--red);font-weight:600;font-size:13px}
-.pill{display:inline-block;color:#fff;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:600;margin:2px 4px 0 0;line-height:1.5;letter-spacing:.1px}
+.pill{display:inline-block;color:#fff!important;border-radius:6px;padding:2px 8px;font-size:12.5px;font-weight:600;margin:2px 4px 0 0;line-height:1.5;letter-spacing:.1px}
 .pls{display:flex;flex-wrap:wrap;margin-top:3px}.res .pls{margin-top:4px}
 .bd{display:inline-flex;align-items:center;gap:4px;margin-right:6px;font-size:12.5px;color:var(--ink)}.bd b{width:9px;height:9px;border-radius:50%;display:inline-block}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px}
@@ -235,11 +236,8 @@ svg.s{width:17px;height:17px}
 <!-- ===== Avisos ===== -->
 <div class="page" id="avis">
  <div class="body">
-  <div class="lt"><h2>Avisos</h2><div class="sub">Màquines amb avisos correctius (12 mesos)</div></div>
-  <div class="kpis"><div><b id="a1">–</b><span>amb avisos</span></div><div><b id="a2" style="color:var(--red)">–</b><span>en alerta</span></div><div><b id="a3">–</b><span>reincidents</span></div></div>
-  <div id="aseg" class="seg" style="margin-top:14px"></div>
-  <div class="card" style="padding:0;overflow:hidden;margin-top:10px"><div id="bhist"></div></div>
-  <div id="aemp" class="pemp hide"></div>
+  <div class="lt"><h2>Avisos</h2><div class="sub">Màquines del teu parc amb avisos d'avaria els últims 12 mesos. Toca'n una per veure'n l'historial.</div></div>
+  <div id="avl"></div>
  </div>
 </div>
 
@@ -698,16 +696,12 @@ async function openHist(sv){const o=HS.get(sv);if(!o)return;const r0=(DATA?DATA.
   catch(e){$('hstb').querySelectorAll('.hact').forEach(el=>{if(!TXC.has(el.dataset.id))el.innerHTML='<span class="mut">Sense connexió: el text no es pot carregar ara.</span>'})}}
 $('hstx').onclick=()=>$('hst').classList.remove('on');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(b){e.preventDefault();openHist(b.dataset.sv)}});
-let ASEG='tot';
-function topHist(){const vis=new Map(VR().map(r=>[r.servei,r]));const A=[...HS.entries()].filter(([s,o])=>vis.has(s)&&o.c12).sort((a,b)=>(b[1].alert-a[1].alert)||(b[1].c90-a[1].c90)||(b[1].c12-a[1].c12));
-  const al=A.filter(x=>x[1].alert).length,re=A.filter(x=>x[1].reinc).length;$('a1').textContent=fmt(A.length);$('a2').textContent=fmt(al);$('a3').textContent=fmt(re);
-  $('nbad').classList.toggle('hide',!al);
-  $('aseg').innerHTML=[['tot','Totes'],['al','En alerta'],['re','Reincidents']].map(([k,t])=>'<button type="button" data-as="'+k+'" class="'+(ASEG===k?'on':'')+'">'+t+'</button>').join('');
-  const L2=A.filter(([s,o])=>ASEG==='al'?o.alert:ASEG==='re'?o.reinc:true).slice(0,300);
-  $('bhist').innerHTML=L2.map(([s,o])=>{const r=vis.get(s);const sub='<span class="at"><b>'+esc(s)+'</b> '+esc(cname(r)||r.client)+'</span><small>'+esc(r.cp+' '+pob(r.cp,GRP.get(r.cp)))+' · '+esc([r.marca,r.model].filter(Boolean).join(' '))+'</small>';return hLine(s,o).replace(/<span class="hsn">.*?<\/span><span class="hsd">/,'<span class="hsd">'+sub)}).join('');
-  $('bhist').parentNode.classList.toggle('hide',!L2.length);
-  $('aemp').classList.toggle('hide',!!L2.length);$('aemp').textContent=!HS.size?'Encara no hi ha historial d\'avisos carregat.':'Cap màquina en aquesta llista.'}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-as]');if(b){ASEG=b.dataset.as;topHist()}});
+function topHist(){const vis=new Map(VR().map(r=>[r.servei,r]));const A=[...HS.entries()].filter(([s,o])=>vis.has(s)&&o.c12).sort((a,b)=>(b[1].c90-a[1].c90)||(b[1].c12-a[1].c12));
+  const hot=A.filter(x=>x[1].alert),rest=A.filter(x=>!x[1].alert).slice(0,200);$('nbad').classList.toggle('hide',!hot.length);
+  const row=([s,o])=>{const r=vis.get(s);return '<button type="button" class="avr'+(o.alert?' hot':'')+'" data-sv="'+esc(s)+'"><span class="avn">'+o.c12+'</span><span class="avt"><b>'+esc(cname(r)||r.client)+'</b><small>'+esc(pob(r.cp,GRP.get(r.cp))||r.cp)+' · '+esc(r.marca||'')+' · '+esc(s)+'</small></span><svg class="i s"><use href="#i-cr"/></svg></button>'};
+  const box=(t,n,L2)=>L2.length?'<div class="sh">'+t+' <span style="text-transform:none">('+n+')</span></div><div class="card avc">'+L2.map(row).join('')+'</div>':'';
+  $('avl').innerHTML=!A.length?'<div class="pemp">'+(HS.size?'Cap màquina del teu parc ha tingut avisos.':'Encara no hi ha historial d\'avisos carregat.')+'</div>'
+    :box('Necessiten atenció',hot.length,hot)+(hot.length?'<div class="avh">3 o més avisos en 3 mesos, o avisos repetits en menys d\'un mes.</div>':'')+box('Altres amb avisos',A.length-hot.length,rest)}
 
 // ---- ADMIN: pujar l'historial (incremental) ----
 async function readBook(f){const buf=await f.arrayBuffer();
@@ -824,7 +818,7 @@ instUI();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Comprovació de versió: si n'hi ha una de nova, buida la memòria cau i recarrega sola
-const APPV='5.1';
+const APPV='5.2';
 (async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==APPV&&sessionStorage.getItem('upd')!==v){sessionStorage.setItem('upd',v);
     try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('parc-tec')).map(k=>caches.delete(k)))}catch(e){}
