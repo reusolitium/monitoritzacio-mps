@@ -170,7 +170,7 @@ svg.s{width:17px;height:17px}
   <button class="go" type="submit">Entrar</button><div class="err" id="lerr"></div>
   <button class="inst hide" type="button"><svg class="i s"><use href="#i-dl"/></svg>Instal·lar l'app al mòbil</button>
   <p class="note">Si has oblidat la contrasenya, demana al teu gestor que te la restableixi.</p>
-  <p class="ver">Versió 4.2 · 04/12</p>
+  <p class="ver">Versió 4.3 · 04/12</p>
  </form>
  <form id="fpw" class="hide" autocomplete="off">
   <img class="logo" src="logo-solitium.png" alt="Grupo Solitium">
@@ -616,7 +616,7 @@ async function readHistFiles(files,log){const A=[],SY=new Map();await loadXLSX()
       else if((H.includes('Nº Avís')||H.includes('Nº Aviso'))&&H.includes('Síntoma')){const ka=H.includes('Nº Avís')?'Nº Avís':'Nº Aviso';R.forEach(r=>{const s=String(r['Síntoma']||'').trim();if(s)SY.set(String(r[ka]).replace(/\s+/g,'').trim(),s)})}}}
   return {A,SY}}
 const toD=v=>{if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.floor(v)*864e5);return d}if(v instanceof Date)return new Date(Date.UTC(v.getFullYear(),v.getMonth(),v.getDate()));const s=String(v||'').trim();let m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);if(m)return new Date(Date.UTC(+m[1],m[2]-1,+m[3]));m=/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(s);if(m)return new Date(Date.UTC(+(m[3].length===2?'20'+m[3]:m[3]),m[2]-1,+m[1]));return null};
-async function allRows(path){const out=[];for(let off=0;;off+=1000){const p=await rest(path+(path.includes('?')?'&':'?')+'limit=1000&offset='+off);out.push(...p);if(p.length<1000)break}return out}
+async function allRows(path,log,lab){const out=[];for(let off=0;;off+=1000){const p=await rest(path+(path.includes('?')?'&':'?')+'limit=1000&offset='+off);out.push(...p);if(log&&out.length>=2000)log(lab+' '+fmt(out.length)+'…');if(p.length<1000)break}return out}
 async function uploadHist(files,log){
   if(!DATA||!DATA.rows.length||!('servei' in DATA.rows[0]))throw new Error('Primer cal tenir carregat tot el parc (amb el Nº de servei). Prem «Actualitzar les dades».');
   const own=new Map();DATA.rows.forEach(r=>{if(r.servei)own.set(r.servei,r.codi)});
@@ -642,14 +642,15 @@ async function uploadHist(files,log){
   await put(out);
   // màquines que han canviat de tècnic (o tècnics que ara ja tenen clau): es tornen a xifrar des de la còpia de l'administrador
   log('Revisant màquines que han canviat de tècnic…');
-  const prev=new Map((await allRows('hist_srv?select=servei,codi')).map(x=>[x.servei,x.codi]));
+  const prev=new Map((await allRows('hist_srv?select=servei,codi',log,'Revisant màquines que han canviat de tècnic:')).map(x=>[x.servei,x.codi]));
   nous.forEach(r=>prev.has(r.servei)||prev.set(r.servei,own.get(r.servei)));
   const moved=[...prev.entries()].filter(([s,c])=>own.has(s)&&own.get(s)!==c).map(([s])=>s);
-  const pend=(await allRows('hist?select=servei,codi&codi=neq.ADMIN&txt=is.null')).filter(x=>keys.has(x.codi)).map(x=>x.servei);
+  const kc=[...keys.keys()].filter(c=>c!=='ADMIN');
+  const pend=kc.length?(await allRows('hist?select=servei,codi&txt=is.null&codi=in.'+encodeURIComponent('('+kc.map(c=>'"'+c+'"').join(',')+')'),log,'Revisant textos pendents de tècnics que ja tenen clau:')).map(x=>x.servei):[];
   const redo=[...new Set(moved.concat(pend))];let nre=0;
   if(redo.length){const ak=await keyGet('ADMIN');const AL=new Map();const aLot=async l=>{if(AL.has(l))return AL.get(l);const x=(await rest('hist_lots?select=clau,pub_id&codi=eq.ADMIN&lot=eq.'+encodeURIComponent(l)))[0];
       const raw=await CS.decrypt(RSA,ak.priv,b2u(x.clau));const k=await CS.importKey('raw',raw,'AES-GCM',false,['decrypt']);AL.set(l,k);return k};
-    for(let i=0;i<redo.length;i+=80){const ch=redo.slice(i,i+80),inL='('+ch.map(s=>'"'+s.replace(/"/g,'')+'"').join(',')+')';
+    for(let i=0;i<redo.length;i+=80){log('Tornant a xifrar màquines per al seu tècnic actual: '+fmt(Math.min(i+80,redo.length))+' / '+fmt(redo.length));const ch=redo.slice(i,i+80),inL='('+ch.map(s=>'"'+s.replace(/"/g,'')+'"').join(',')+')';
       const src=await allRows('hist?select=*&codi=eq.ADMIN&servei=in.'+encodeURIComponent(inL));
       await rest('hist?codi=neq.ADMIN&servei=in.'+encodeURIComponent(inL),{method:'DELETE',headers:{Prefer:'return=minimal'}});
       const L2=[];for(const x of src){const c=own.get(x.servei);const k=await lk(c);let txt=null;
@@ -708,7 +709,7 @@ instUI();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Comprovació de versió: si n'hi ha una de nova, buida la memòria cau i recarrega sola
-const APPV='4.2';
+const APPV='4.3';
 (async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==APPV&&sessionStorage.getItem('upd')!==v){sessionStorage.setItem('upd',v);
     try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('parc-tec')).map(k=>caches.delete(k)))}catch(e){}
