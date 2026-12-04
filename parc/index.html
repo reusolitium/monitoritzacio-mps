@@ -122,6 +122,9 @@ svg.s{width:17px;height:17px}
 .stp .n{width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
 .stp svg{color:var(--blue)}
 .hsl2{margin:0 0 6px 46px}
+#nav button{position:relative}#nbad{position:absolute;top:4px;left:calc(50% + 6px);min-width:8px;height:8px;border-radius:5px;background:var(--red)}
+#bhist .hsd{min-width:0}#bhist .hsd .at{display:block;color:var(--ink);font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bhist .hsv.al .at b{color:var(--red)}#bhist .hsd small{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0 2px}
+#rlg{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + var(--nav) + 16px);z-index:999;border-radius:12px;padding:8px 10px;font-size:11.5px;box-shadow:0 2px 14px rgba(0,0,0,.14);line-height:1.5}#rlg b{display:block;font-size:11px;color:var(--mut);font-weight:600;margin-bottom:2px}#rlg span{display:flex;align-items:center;gap:6px;white-space:nowrap}#rlg i{width:11px;height:11px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 .5px rgba(0,0,0,.25)}#rlg em{font-style:normal;color:var(--mut)}#rlg.min span{display:none}
 .hsv{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px 8px 12px;margin-top:6px;border-radius:10px;background:var(--bg);font-size:13.5px}
 .hsv.al{background:#fdecea}.hsv .hsn{font-weight:600;min-width:74px}.hsv .hsd{flex:1;color:var(--mut)}.hsv.al .hsd b{color:var(--red)}.hsv .hsl{color:var(--mut);font-size:12px}.hsv svg{color:#c7c7cc}
 #bhist .hsv{margin:0;border-radius:0;background:none;border-top:.5px solid var(--sep);padding:11px 12px 11px 16px}#bhist .hsv:first-child{border-top:0}#bhist .hsv.al .hsn{color:var(--red)}
@@ -206,6 +209,7 @@ svg.s{width:17px;height:17px}
 <div id="map"></div>
 <div id="top"><div id="sb" class="glass"><svg class="i s"><use href="#i-search"/></svg><input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Codi postal, població o client"><button id="clr" aria-label="Esborrar"><svg class="i s"><use href="#i-x"/></svg></button></div><div id="sug"></div><button id="tpill" class="hide glass" type="button"><svg class="i s"><use href="#i-people"/></svg><span id="tpn">Tots els tècnics</span></button></div>
 <div id="tp"><div id="tph"><h3>Tècnics</h3><button id="tpx" type="button">Fet</button></div><div class="tps"><svg class="i s"><use href="#i-search"/></svg><input id="tpq" type="text" placeholder="Nom o codi" autocomplete="off"></div><div id="tpl"></div></div>
+<div id="rlg" class="glass hide"></div>
 <button id="loc" class="glass" aria-label="On sóc"><svg class="i"><use href="#i-loc"/></svg></button>
 <div id="sheet"><div class="grab"></div><button class="xbtn" id="shx" aria-label="Tancar"><svg class="i s"><use href="#i-x"/></svg></button><div id="shc"></div></div>
 
@@ -218,7 +222,6 @@ svg.s{width:17px;height:17px}
   <div class="search2" style="margin-top:14px"><svg class="i s"><use href="#i-search"/></svg><input id="pkq" type="text" placeholder="Codi postal, població, client o nº de sèrie" autocomplete="off"></div>
   <div id="pseg" class="seg hide"></div>
   <div id="pkr"></div>
-  <div id="chist" class="hide"><div class="sh">Màquines amb més avisos</div><div class="card" style="padding:0 0 0 0;overflow:hidden"><div id="bhist"></div></div></div>
   <div class="sh">Per tipus</div><div class="card"><div id="bty"></div></div>
   <div class="sh">Per marca</div><div class="card"><div id="bmk"></div></div>
   <div id="cesp" class="hide"><div class="sh">Clients especials</div><div class="card"><div id="besp"></div></div></div>
@@ -228,6 +231,17 @@ svg.s{width:17px;height:17px}
 </div>
 
 <div id="hst"><div id="hsth" class="glass"><button id="hstx" aria-label="Tornar"><svg class="i"><use href="#i-cl"/></svg>Tornar</button><div><b id="hstt"></b><small id="hsts"></small></div></div><div class="body" id="hstb"></div></div>
+
+<!-- ===== Avisos ===== -->
+<div class="page" id="avis">
+ <div class="body">
+  <div class="lt"><h2>Avisos</h2><div class="sub">Màquines amb avisos correctius (12 mesos)</div></div>
+  <div class="kpis"><div><b id="a1">–</b><span>amb avisos</span></div><div><b id="a2" style="color:var(--red)">–</b><span>en alerta</span></div><div><b id="a3">–</b><span>reincidents</span></div></div>
+  <div id="aseg" class="seg" style="margin-top:14px"></div>
+  <div class="card" style="padding:0;overflow:hidden;margin-top:10px"><div id="bhist"></div></div>
+  <div id="aemp" class="pemp hide"></div>
+ </div>
+</div>
 
 <!-- ===== Compte ===== -->
 <div class="page" id="acc">
@@ -259,7 +273,7 @@ svg.s{width:17px;height:17px}
  </div>
 </div>
 
-<nav id="nav" class="glass"><button data-p="map" class="on" type="button"><svg class="i"><use href="#i-map"/></svg>Mapa</button><button data-p="park" type="button"><svg class="i"><use href="#i-list"/></svg>El meu parc</button><button data-p="acc" type="button"><svg class="i"><use href="#i-person"/></svg>Compte</button></nav>
+<nav id="nav" class="glass"><button data-p="map" class="on" type="button"><svg class="i"><use href="#i-map"/></svg>Mapa</button><button data-p="park" type="button"><svg class="i"><use href="#i-list"/></svg>El meu parc</button><button data-p="avis" type="button"><svg class="i"><use href="#i-warn"/></svg>Avisos<i id="nbad" class="hide"></i></button><button data-p="acc" type="button"><svg class="i"><use href="#i-person"/></svg>Compte</button></nav>
 <div id="toast"></div>
 <div id="ihelp" class="hide"><div class="ibox"><div class="grab"></div><button class="xbtn" id="ihx" aria-label="Tancar"><svg class="i s"><use href="#i-x"/></svg></button>
  <img src="icon-192.png" alt="" style="width:64px;height:64px;border-radius:15px;display:block;margin:6px auto 10px;box-shadow:0 2px 10px rgba(0,0,0,.15)">
@@ -460,9 +474,16 @@ function initMap(){if(map)return;
   let tl=L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_4bmb_1_7be81381ddd4df11f7850d4a',{maxZoom:18,attribution:'© OpenStreetMap © CARTO'}).addTo(map),te=0;
   tl.on('tileerror',()=>{if(++te===4){map.removeLayer(tl);L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'© Esri'}).addTo(map)}});
   LAY=L.layerGroup().addTo(map);map.on('click',()=>{$('sug').style.display='none';$('q').blur()});
-  map.on('zoomend',()=>MK.forEach(m=>m.setRadius(rad(m.n))))}
+  map.on('zoomend',()=>{const r=rad();MK.forEach(m=>m.setRadius(r))})}
 const MK=new Map();let SELCP=null,FIT=false;
-const rad=n=>{const z=map?map.getZoom():8;return Math.min(16,(z<9?4:z<11?6:z<13?8:10)+Math.sqrt(n)*.6)};
+const rad=()=>{const z=map?map.getZoom():8;return z<9?5:z<11?6.5:z<13?8:9.5};
+// escala de colors segons la posició del CP entre els CP del tècnic (per nombre de màquines)
+const RKC=['#c81e1e','#f2711c','#f5b40e','#2a9d8f','#8796a8'],RKL=['Top 10%','10–25%','25–50%','50–75%','Resta'],RKQ=[.1,.25,.5,.75,1];
+function rankCls(G){const A=[...G].map(([cp,L2])=>[cp,L2.length]).sort((a,b)=>b[1]-a[1]),K=A.length,M=new Map(),R=RKQ.map(()=>[]);let prev=-1,cls=0;
+  A.forEach(([cp,n],i)=>{if(n!==prev){cls=RKQ.findIndex(q=>i<Math.ceil(K*q));prev=n}M.set(cp,cls);R[cls].push(n)});return {M,R}}
+function rankLegend(R){const el=$('rlg');const rows=R.map((a,i)=>a.length?'<span><i style="background:'+RKC[i]+'"></i>'+RKL[i]+' <em>'+(a[a.length-1]===a[0]?a[0]:a[a.length-1]+'–'+a[0])+' màq.</em></span>':'').join('');
+  el.innerHTML='<b>CP per volum ▾</b>'+rows;el.classList.toggle('hide',!rows);}
+document.addEventListener('click',e=>{if(e.target.closest('#rlg'))$('rlg').classList.toggle('min')});
 
 // Agrupa les files per CP
 function byCP(){const m=new Map();VR().forEach(r=>{if(!m.has(r.cp))m.set(r.cp,[]);m.get(r.cp).push(r)});return m}
@@ -476,8 +497,9 @@ function render(){
   const dt=DATA.dt||(rows.length?rows[0].dt:'')||'';$('pkdt').textContent=dt?'Dades del '+dt:'';$('ad').textContent=dt||'—';
   // ---- mapa ----
   initMap();LAY.clearLayers();MK.clear();const pts=[];
-  GRP.forEach((L2,cp)=>{const c=CPS.get(cp);if(!hasLL(c))return;const n=L2.length;
-    const m=L.circleMarker([c[2],c[3]],{radius:rad(n),weight:1.5,color:'#fff',fillColor:'#25698a',fillOpacity:.9});m.n=n;
+  const RK=rankCls(GRP);rankLegend(RK.R);
+  [...GRP].sort((a,b)=>a[1].length-b[1].length).forEach(([cp,L2])=>{const c=CPS.get(cp);if(!hasLL(c))return;const n=L2.length;
+    const m=L.circleMarker([c[2],c[3]],{radius:rad(),weight:1.5,color:'#fff',fillColor:RKC[RK.M.get(cp)],fillOpacity:.95});m.n=n;
     m.bindTooltip(cp+' · '+n+' màq.',{direction:'top'});m.on('click',()=>showCP(cp,false));m.addTo(LAY);MK.set(cp,m);pts.push([c[2],c[3]])});
   if(pts.length&&!FIT){FIT=true;map.fitBounds(pts,{padding:[50,50],maxZoom:12})}
   if(SELCP&&MK.has(SELCP))showCP(SELCP,false);
@@ -676,8 +698,16 @@ async function openHist(sv){const o=HS.get(sv);if(!o)return;const r0=(DATA?DATA.
   catch(e){$('hstb').querySelectorAll('.hact').forEach(el=>{if(!TXC.has(el.dataset.id))el.innerHTML='<span class="mut">Sense connexió: el text no es pot carregar ara.</span>'})}}
 $('hstx').onclick=()=>$('hst').classList.remove('on');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(b){e.preventDefault();openHist(b.dataset.sv)}});
-function topHist(){const vis=new Set(VR().map(r=>r.servei));const L2=[...HS.entries()].filter(([s,o])=>vis.has(s)&&o.c12).sort((a,b)=>(b[1].alert-a[1].alert)||(b[1].c90-a[1].c90)||(b[1].c12-a[1].c12)).slice(0,8);
-  $('chist').classList.toggle('hide',!L2.length);$('bhist').innerHTML=L2.map(([s,o])=>hLine(s,o)).join('')}
+let ASEG='tot';
+function topHist(){const vis=new Map(VR().map(r=>[r.servei,r]));const A=[...HS.entries()].filter(([s,o])=>vis.has(s)&&o.c12).sort((a,b)=>(b[1].alert-a[1].alert)||(b[1].c90-a[1].c90)||(b[1].c12-a[1].c12));
+  const al=A.filter(x=>x[1].alert).length,re=A.filter(x=>x[1].reinc).length;$('a1').textContent=fmt(A.length);$('a2').textContent=fmt(al);$('a3').textContent=fmt(re);
+  $('nbad').classList.toggle('hide',!al);
+  $('aseg').innerHTML=[['tot','Totes'],['al','En alerta'],['re','Reincidents']].map(([k,t])=>'<button type="button" data-as="'+k+'" class="'+(ASEG===k?'on':'')+'">'+t+'</button>').join('');
+  const L2=A.filter(([s,o])=>ASEG==='al'?o.alert:ASEG==='re'?o.reinc:true).slice(0,300);
+  $('bhist').innerHTML=L2.map(([s,o])=>{const r=vis.get(s);const sub='<span class="at"><b>'+esc(s)+'</b> '+esc(cname(r)||r.client)+'</span><small>'+esc(r.cp+' '+pob(r.cp,GRP.get(r.cp)))+' · '+esc([r.marca,r.model].filter(Boolean).join(' '))+'</small>';return hLine(s,o).replace(/<span class="hsn">.*?<\/span><span class="hsd">/,'<span class="hsd">'+sub)}).join('');
+  $('bhist').parentNode.classList.toggle('hide',!L2.length);
+  $('aemp').classList.toggle('hide',!!L2.length);$('aemp').textContent=!HS.size?'Encara no hi ha historial d\'avisos carregat.':'Cap màquina en aquesta llista.'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-as]');if(b){ASEG=b.dataset.as;topHist()}});
 
 // ---- ADMIN: pujar l'historial (incremental) ----
 async function readBook(f){const buf=await f.arrayBuffer();
@@ -768,7 +798,7 @@ $('bout').onclick=()=>{if(confirm('Vols sortir? Hauràs de tornar a entrar amb e
 
 // ---------------- Navegació ----------------
 function setPage(p){PAGE=p;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
-  $('park').classList.toggle('on',p==='park');$('acc').classList.toggle('on',p==='acc');if(p!=='park')$('det').classList.remove('on');
+  $('park').classList.toggle('on',p==='park');$('acc').classList.toggle('on',p==='acc');$('avis').classList.toggle('on',p==='avis');if(p!=='park')$('det').classList.remove('on');
   if(p==='map'&&map)setTimeout(()=>map.invalidateSize(),50)}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>setPage(b.dataset.p));
 
@@ -794,7 +824,7 @@ instUI();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Comprovació de versió: si n'hi ha una de nova, buida la memòria cau i recarrega sola
-const APPV='5.0';
+const APPV='5.1';
 (async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==APPV&&sessionStorage.getItem('upd')!==v){sessionStorage.setItem('upd',v);
     try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('parc-tec')).map(k=>caches.delete(k)))}catch(e){}
