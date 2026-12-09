@@ -416,11 +416,11 @@ async function decNames(){NM.clear();const nx=DATA&&DATA.nx;let k=await keyGet(S
   if(!nx||!nx.cc){NST=k?'pending':'locked';return}
   if(!k){NST='locked';return}if(k.pid!==nx.cc.pub_id){NST='pending';return}
   try{const raw=await CS.decrypt(RSA,k.priv,b2u(nx.cc.clau));const ak=await CS.importKey('raw',raw,'AES-GCM',false,['decrypt']);const td=new TextDecoder();
-    for(let i=0;i<nx.rows.length;i+=300)await Promise.all(nx.rows.slice(i,i+300).map(([c,n])=>aesDec(ak,n).then(b=>NM.set(c,td.decode(b))).catch(()=>{})));NST='ok'}
+    for(let i=0;i<nx.rows.length;i+=300)await Promise.all(nx.rows.slice(i,i+300).map(([c,n])=>aesDec(ak,n).then(b=>NM.set(c,td.decode(b))).catch(()=>{})));NST='ok';setTimeout(autoNames,1500)}
   catch(e){NST='pending'}}
 function namesUI(){const n=NM.size;
   const IC={ok:'<svg class="i" style="color:var(--green)"><use href="#i-ok"/></svg>',pending:'<svg class="i" style="color:var(--blue)"><use href="#i-wait"/></svg>',locked:'<svg class="i" style="color:#8e8e93"><use href="#i-lock"/></svg>'};
-  const t={ok:'Es veuen els noms de '+fmt(n)+' clients.',pending:'La teva clau ja està creada. Els noms apareixeran quan el gestor els actualitzi.',locked:'Per veure els noms dels clients, escriu la teva contrasenya (només cal un cop en aquest mòbil).',none:''}[NST]||'';
+  const t={ok:'Es veuen els noms de '+fmt(n)+' clients.',pending:'La teva clau ja està creada. Els noms apareixeran en un o dos dies, quan s\'actualitzin.',locked:'Per veure els noms dels clients, escriu la teva contrasenya (només cal un cop en aquest mòbil).',none:''}[NST]||'';
   $('nst').innerHTML=(IC[NST]||'')+'<span>'+esc(t)+(NERR?'<br><small style="color:var(--red)">'+esc(NERR)+'</small>':'')+'</span>';$('nst').classList.toggle('hide',!t);$('nfm').classList.toggle('hide',NST!=='locked')}
 $('nfm').onsubmit=async e=>{e.preventDefault();NERR='';const pw=$('npw').value,b=e.target.querySelector('button');if(!pw)return;b.disabled=true;b.textContent='Comprovant…';
   try{setSes(await authReq('token?grant_type=password',{email:S.codi.toLowerCase()+SB.dom,password:pw}));$('npw').value='';await unlockKeys(pw);const nx=await fetchNames();if(nx&&DATA)DATA.nx=nx;await decNames();render();namesUI();toast(NST==='ok'?'Noms activats':'Clau preparada')}
@@ -436,6 +436,24 @@ async function readNames(f){const M=new Map();const key=s=>nz(s).replace(/ /g,''
   const hn=H.find(h=>['nom','nombre','nomclient','name'].includes(key(h)));
   if(!hc||!hn)throw new Error('No trobo les columnes del codi de client i del nom (p. ex. «Nº cliente» i «Nombre»)');
   rows.forEach(r=>{const c=String(r[hc]).trim(),n=String(r[hn]).trim();if(c&&n&&!M.has(c))M.set(c,n)});return M}
+async function encFor(codi,pub,set,nameOf){
+  const ak=await CS.generateKey({name:'AES-GCM',length:256},true,['encrypt']);const raw=await CS.exportKey('raw',ak);
+  const pk=await CS.importKey('spki',b2u(pub),RSA,false,['encrypt']);const clau=u2b(await CS.encrypt(RSA,pk,raw));
+  const rows=[];for(const c of set){const n=nameOf(c);if(n)rows.push({codi,client:c,nom:await aesEnc(ak,enc8(n))})}
+  await rest('noms_xifrats?codi=eq.'+encodeURIComponent(codi),{method:'DELETE',headers:{Prefer:'return=minimal'}});
+  for(let i=0;i<rows.length;i+=1000)await rest('noms_xifrats',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(rows.slice(i,i+1000))});
+  await rest('claus_contingut?on_conflict=codi',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{codi,clau,pub_id:await pubId(pub),dt:new Date().toISOString()}])});
+  return rows.length}
+// Quan l'administrador obre l'app (o el robot la fa servir), xifra sola els noms per als tècnics que ja han creat la seva clau
+let AUTON=0;
+async function autoNames(){if(!S||!S.adm||NST!=='ok'||!NM.size||!DATA||!DATA.rows.length||!('codi' in DATA.rows[0]))return;
+  if(Date.now()-AUTON<5*60e3)return;AUTON=Date.now();
+  try{const keys=await rest('claus_tecnic?select=codi,pub');const cc=await rest('claus_contingut?select=codi,pub_id');const C=new Map(cc.map(c=>[c.codi,c.pub_id]));
+    const per=new Map();DATA.rows.forEach(r=>{if(!r.client)return;if(!per.has(r.codi))per.set(r.codi,new Set());per.get(r.codi).add(r.client)});
+    const fets=[];for(const k of keys){if(k.codi==='ADMIN'||!per.has(k.codi))continue;if(C.get(k.codi)===await pubId(k.pub))continue;
+      await encFor(k.codi,k.pub,per.get(k.codi),c=>NM.get(c));fets.push(k.codi)}
+    if(fets.length)toast('Noms activats per a '+fets.map(c=>NOMS[c]||c).join(', '))}
+  catch(e){AUTON=0;console.warn('autoNames',e)}}
 async function encryptAll(file,log){
   const M=await readNames(file);log('Fitxer llegit: '+fmt(M.size)+' clients amb nom.');
   if(!DATA||!DATA.rows.length||!('codi' in DATA.rows[0]))throw new Error('Primer cal tenir carregat tot el parc');
@@ -445,13 +463,8 @@ async function encryptAll(file,log){
   if(!K.has('ADMIN'))throw new Error('No trobo la teva clau d\'administrador a Supabase (claus trobades: '+keys.length+'). Ves a «Noms dels clients», escriu la teva contrasenya i prem «Activar», i torna-ho a provar.');
   const fet=[],falten=[];let tot=0;
   for(const [codi,set] of per){const pub=K.get(codi);if(!pub){if(NOMS[codi])falten.push(codi);continue}
-    const ak=await CS.generateKey({name:'AES-GCM',length:256},true,['encrypt']);const raw=await CS.exportKey('raw',ak);
-    const pk=await CS.importKey('spki',b2u(pub),RSA,false,['encrypt']);const clau=u2b(await CS.encrypt(RSA,pk,raw));
-    const rows=[];for(const c of set){const n=M.get(c);if(n)rows.push({codi,client:c,nom:await aesEnc(ak,enc8(n))})}
-    await rest('noms_xifrats?codi=eq.'+encodeURIComponent(codi),{method:'DELETE',headers:{Prefer:'return=minimal'}});
-    for(let i=0;i<rows.length;i+=1000)await rest('noms_xifrats',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(rows.slice(i,i+1000))});
-    await rest('claus_contingut?on_conflict=codi',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{codi,clau,pub_id:await pubId(pub),dt:new Date().toISOString()}])});
-    fet.push(codi);tot+=rows.length;log('Xifrats '+fet.length+' comptes ('+fmt(tot)+' noms)…')}
+    const nr=await encFor(codi,pub,set,c=>M.get(c));
+    fet.push(codi);tot+=nr;log('Xifrats '+fet.length+' comptes ('+fmt(tot)+' noms)…')}
   return {fet,falten,tot}}
 $('xfile').onchange=()=>{const f=$('xfile').files[0];$('xfn').textContent=f?f.name:'Triar el fitxer…';$('xfn').style.color=f?'var(--ink)':''};
 $('xbtn').onclick=async()=>{const f=$('xfile').files[0];if(!f){toast('Tria primer el fitxer amb els noms');return}const b=$('xbtn'),lg=$('xlog');b.disabled=true;lg.innerHTML='<span style="color:var(--mut)">Xifrant…</span>';
@@ -835,7 +848,7 @@ if(AUTO){$('autof').onclick=()=>$('hfile').click();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Comprovació de versió: si n'hi ha una de nova, buida la memòria cau i recarrega sola
-const APPV='5.6';
+const APPV='5.7';
 (async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==APPV&&sessionStorage.getItem('upd')!==v){sessionStorage.setItem('upd',v);
     try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('parc-tec')).map(k=>caches.delete(k)))}catch(e){}
