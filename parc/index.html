@@ -778,7 +778,8 @@ async function uploadHist(files,log){
   if(SY.size){try{await applySym(SY,log)}catch(e){}}   // també als avisos pujats abans
   const sense=[...new Set(nous.map(r=>own.get(r.servei)).filter(c=>!keys.has(c)))];
   return {nous:nous.length,ja:rows.length-nous.length,nre,maxD:dISO(maxD),sense}}
-$('hbtn').onclick=async()=>{const F=[...$('hfile').files];if(!F.length){toast('Tria primer l\'exportació «Detalle acciones»');return}if(AUTO)autoSt('run','Pujant '+F.length+' fitxer'+(F.length>1?'s':'')+'…','Pujada en curs');const b=$('hbtn'),lg=$('hlog');b.disabled=true;
+let PENDF=null;
+$('hbtn').onclick=async()=>{const F=PENDF||[...$('hfile').files];PENDF=null;if(!F.length){toast('Tria primer l\'exportació «Detalle acciones»');return}if(AUTO)autoSt('run','Pujant '+F.length+' fitxer'+(F.length>1?'s':'')+'…','Pujada en curs');const b=$('hbtn'),lg=$('hlog');b.disabled=true;
   const log=t=>lg.innerHTML='<span style="color:var(--mut)">'+esc(t)+'</span>';
   try{const r=await uploadHist(F,log);if(r.sym!==undefined){lg.innerHTML='<b style="color:#3f7a17">Fet.</b> Símptomes afegits a l\'historial ('+fmt(r.sym)+' avisos al fitxer).';$('hfile').value='';$('hfn').textContent='Triar els fitxers…';$('hfn').style.color='';refresh(true);b.disabled=false;if(AUTO)autoSt('ok',lg.textContent,'PUJADA ACABADA');return}lg.innerHTML='<b style="color:#3f7a17">Fet.</b> '+fmt(r.nous)+' accions noves pujades'+(r.ja?' ('+fmt(r.ja)+' ja hi eren)':'')+'. Fins al '+dCA(r.maxD)+'.'
      +(r.nre?'<br>'+fmt(r.nre)+' màquines tornades a xifrar per al seu tècnic actual.':'')+(r.sense.length?'<br><small>Sense clau (veuran el resum però no el text fins que entrin i tornis a pujar): '+r.sense.map(c=>esc(tname(c))).join(' · ')+'</small>':'');
@@ -823,6 +824,10 @@ instUI();
 const AUTO=/[?&]auto\b/.test(location.search);
 function autoSt(cl,msg,t){const b=$('autob');b.className=cl||'';b.classList.remove('hide');$('autot').textContent=t||'Mode automàtic';$('autos').textContent=msg||'';if(t)document.title=t}
 if(AUTO){$('autof').onclick=()=>$('hfile').click();
+  // Power Automate Desktop: window.autoUpload([{name:'detalle.xlsx',b64:'...'}]) puja sense finestra de fitxers
+  window.autoUpload=L=>{try{if(!/PREPARAT/.test(document.title))return 'NO PREPARAT: '+document.title;
+    PENDF=L.filter(f=>f&&f.b64).map(f=>{const bin=atob(String(f.b64).replace(/\s+/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new File([u],f.name||'fitxer.xlsx')});
+    if(!PENDF.length){PENDF=null;return 'CAP FITXER'}$('hbtn').click();return 'OK'}catch(e){PENDF=null;return 'ERROR: '+e.message}};
   setTimeout(async()=>{if(!S||!S.codi||!S.pw)return autoSt('err','Cal iniciar sessió com a administrador en aquest navegador.','PUJADA AMB ERROR');
     if(!S.adm)return autoSt('err','Aquest compte no és d\'administrador.','PUJADA AMB ERROR');
     const k=await keyGet(S.codi).catch(()=>null);if(!k)return autoSt('err','La clau no està oberta en aquest navegador: entra a Compte i activa-la amb la contrasenya.','PUJADA AMB ERROR');
@@ -830,7 +835,7 @@ if(AUTO){$('autof').onclick=()=>$('hfile').click();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Comprovació de versió: si n'hi ha una de nova, buida la memòria cau i recarrega sola
-const APPV='5.4';
+const APPV='5.5';
 (async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==APPV&&sessionStorage.getItem('upd')!==v){sessionStorage.setItem('upd',v);
     try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('parc-tec')).map(k=>caches.delete(k)))}catch(e){}
