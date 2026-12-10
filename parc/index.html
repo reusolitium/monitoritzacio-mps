@@ -185,7 +185,7 @@ svg.s{width:17px;height:17px}
   <img class="logo" src="logo-solitium.png" alt="Grupo Solitium">
   <h1>El meu parc</h1><p class="lead">Entra amb el teu codi de tècnic</p>
   <div class="fields">
-   <label><span>Codi</span><input id="lc" name="username" inputmode="numeric" autocomplete="username" placeholder="70015" required></label>
+   <label><span>Codi</span><input id="lc" name="username" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="70015" required></label>
    <label><span>Contrasenya</span><input id="lp" name="password" type="password" autocomplete="current-password" placeholder="Obligatòria" required></label>
   </div>
   <button class="go" type="submit">Entrar</button><div class="err" id="lerr"></div>
@@ -861,7 +861,7 @@ if(AUTO){$('autof').onclick=()=>$('hfile').click();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Comprovació de versió: si n'hi ha una de nova, buida la memòria cau i recarrega sola
-const APPV='6.2';
+const APPV='6.3';
 (async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==APPV&&sessionStorage.getItem('upd')!==v){sessionStorage.setItem('upd',v);
     try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('parc-tec')).map(k=>caches.delete(k)))}catch(e){}
