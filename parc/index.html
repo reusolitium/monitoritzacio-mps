@@ -422,7 +422,7 @@ async function decNames(){NM.clear();const nx=DATA&&DATA.nx;let k=await keyGet(S
   catch(e){NST='pending'}}
 function namesUI(){const n=NM.size;
   const IC={ok:'<svg class="i" style="color:var(--green)"><use href="#i-ok"/></svg>',pending:'<svg class="i" style="color:var(--blue)"><use href="#i-wait"/></svg>',locked:'<svg class="i" style="color:#8e8e93"><use href="#i-lock"/></svg>'};
-  const t={ok:'Es veuen els noms de '+fmt(n)+' clients.',pending:'La teva clau ja està creada. Els noms apareixeran en un o dos dies, quan s\'actualitzin.',locked:'Per veure els noms dels clients, escriu la teva contrasenya (només cal un cop en aquest mòbil).',none:''}[NST]||'';
+  const t={ok:'Es veuen els noms de '+fmt(n)+' clients.',pending:'La teva clau ja està creada. Els noms apareixeran en pocs minuts, sense que hagis de fer res.',locked:'Per veure els noms dels clients, escriu la teva contrasenya (només cal un cop en aquest mòbil).',none:''}[NST]||'';
   $('nst').innerHTML=(IC[NST]||'')+'<span>'+esc(t)+(NERR?'<br><small style="color:var(--red)">'+esc(NERR)+'</small>':'')+'</span>';$('nst').classList.toggle('hide',!t);$('nfm').classList.toggle('hide',NST!=='locked')}
 $('nfm').onsubmit=async e=>{e.preventDefault();NERR='';const pw=$('npw').value,b=e.target.querySelector('button');if(!pw)return;b.disabled=true;b.textContent='Comprovant…';
   try{setSes(await authReq('token?grant_type=password',{email:S.codi.toLowerCase()+SB.dom,password:pw}));$('npw').value='';await unlockKeys(pw);const nx=await fetchNames();if(nx&&DATA)DATA.nx=nx;await decNames();render();namesUI();toast(NST==='ok'?'Noms activats':'Clau preparada')}
@@ -449,14 +449,18 @@ async function encFor(codi,pub,set,nameOf){
 // Quan l'administrador obre l'app (o el robot la fa servir), xifra sola els noms per als tècnics que ja han creat la seva clau
 let AUTON=0;
 async function autoNames(){if(!S||!S.adm||S.codi!=='ADMIN'||!GLOAD||NST!=='ok'||!NM.size||!DATA||!DATA.rows.length||!('codi' in DATA.rows[0]))return;
-  if(Date.now()-AUTON<5*60e3)return;AUTON=Date.now();
+  if(AUTON===-1||Date.now()-AUTON<45e3)return;AUTON=-1;
   try{const keys=await rest('claus_tecnic?select=codi,pub');const cc=await rest('claus_contingut?select=codi,pub_id');const C=new Map(cc.map(c=>[c.codi,c.pub_id]));
     const per=new Map();DATA.rows.forEach(r=>{if(!r.client)return;if(!per.has(r.codi))per.set(r.codi,new Set());per.get(r.codi).add(r.client)});
     for(const c in GEST){const z=GEST[c];if(!z)continue;const set=per.get(c)||new Set();DATA.rows.forEach(r=>{if(r.client&&r.gestor===z)set.add(r.client)});per.set(c,set)}
     const fets=[];for(const k of keys){if(k.codi==='ADMIN'||!per.has(k.codi))continue;if(C.get(k.codi)===await pubId(k.pub))continue;
       await encFor(k.codi,k.pub,per.get(k.codi),c=>NM.get(c));fets.push(k.codi)}
-    if(fets.length)toast('Noms activats per a '+fets.map(c=>NOMS[c]||c).join(', '))}
+    if(fets.length)toast('Noms activats per a '+fets.map(c=>NOMS[c]||c).join(', '));AUTON=Date.now()}
   catch(e){AUTON=0;console.warn('autoNames',e)}}
+// L'administrador amb l'app oberta activa els noms dels tècnics a mesura que entren (cada minut)
+setInterval(()=>{if(S&&S.codi==='ADMIN')autoNames()},60e3);
+// El tècnic que espera els noms els rep sol, sense tornar a obrir l'app
+setInterval(async()=>{if(!S||S.codi==='ADMIN'||NST!=='pending'||document.hidden||!DATA)return;const nx=await fetchNames();if(!nx||!nx.cc)return;DATA.nx=nx;await decNames();if(NST==='ok'){render();namesUI();toast('Ja es veuen els noms dels clients');try{ls.set('pt_data_'+S.codi,pack(DATA))}catch(e){}}},60e3);
 async function encryptAll(file,log){
   const M=await readNames(file);log('Fitxer llegit: '+fmt(M.size)+' clients amb nom.');
   if(!DATA||!DATA.rows.length||!('codi' in DATA.rows[0]))throw new Error('Primer cal tenir carregat tot el parc');
@@ -857,7 +861,7 @@ if(AUTO){$('autof').onclick=()=>$('hfile').click();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Comprovació de versió: si n'hi ha una de nova, buida la memòria cau i recarrega sola
-const APPV='6.1';
+const APPV='6.2';
 (async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==APPV&&sessionStorage.getItem('upd')!==v){sessionStorage.setItem('upd',v);
     try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('parc-tec')).map(k=>caches.delete(k)))}catch(e){}
