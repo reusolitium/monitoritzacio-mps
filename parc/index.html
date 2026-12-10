@@ -446,7 +446,7 @@ async function encFor(codi,pub,set,nameOf){
   return rows.length}
 // Quan l'administrador obre l'app (o el robot la fa servir), xifra sola els noms per als tècnics que ja han creat la seva clau
 let AUTON=0;
-async function autoNames(){if(!S||!S.adm||NST!=='ok'||!NM.size||!DATA||!DATA.rows.length||!('codi' in DATA.rows[0]))return;
+async function autoNames(){if(!S||!S.adm||S.codi!=='ADMIN'||NST!=='ok'||!NM.size||!DATA||!DATA.rows.length||!('codi' in DATA.rows[0]))return;
   if(Date.now()-AUTON<5*60e3)return;AUTON=Date.now();
   try{const keys=await rest('claus_tecnic?select=codi,pub');const cc=await rest('claus_contingut?select=codi,pub_id');const C=new Map(cc.map(c=>[c.codi,c.pub_id]));
     const per=new Map();DATA.rows.forEach(r=>{if(!r.client)return;if(!per.has(r.codi))per.set(r.codi,new Set());per.get(r.codi).add(r.client)});
@@ -853,7 +853,7 @@ if(AUTO){$('autof').onclick=()=>$('hfile').click();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Comprovació de versió: si n'hi ha una de nova, buida la memòria cau i recarrega sola
-const APPV='5.8';
+const APPV='5.9';
 (async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==APPV&&sessionStorage.getItem('upd')!==v){sessionStorage.setItem('upd',v);
     try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('parc-tec')).map(k=>caches.delete(k)))}catch(e){}
