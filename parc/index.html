@@ -336,7 +336,7 @@ function forcePw(){$('p0w').classList.add('hide');$('pwu').textContent='Has entr
 $('pwb').onclick=()=>{const c=S?S.codi:'';ls.del('pt_ses');S=null;STARTED=false;$('p1').value=$('p2').value='';showAuth('log');$('lerr').textContent='';$('lc').value=c;$('lp').value='';$('lc').focus();$('lc').select()};
 
 // ---------------- Dades del parc (només les del tècnic: ho filtra el servidor) ----------------
-let DATA=null,CPS=null,STARTED=false,NOMS={},TSEL='';   // TSEL: tècnic filtrat (només administrador; buit = tots)
+let DATA=null,CPS=null,STARTED=false,NOMS={},TSEL='',GEST={},GLOAD=false;   // TSEL: tècnic filtrat (només administrador; buit = tots)
 const VR=()=>!DATA?[]:(S&&S.adm&&TSEL?DATA.rows.filter(r=>r.codi===TSEL):DATA.rows);
 const TYO=['GD','GF','PP','3D'];
 // Descarrega el parc: la primera pàgina diu el total i la resta es demanen en paral·lel (molt més ràpid per a l'administrador).
@@ -346,7 +346,8 @@ async function getJ(path,extra){for(let k=0;k<3;k++){const t=await token();
   if(!r.ok){const tx=await r.text().catch(()=>'');throw new Error('Error '+r.status+' '+tx.slice(0,160))}
   return [await r.json(),r]}throw new Error('401')}
 async function fetchParc(){
-  const step=1000,cols='cp,client,model,tipus,marca,especial,servei,serie'+(S.adm?',codi':''),q=o=>'parc_tecnic?select='+cols+'&order=id.asc&limit='+step+'&offset='+o;
+  let hasG=false;if(S.adm){try{await getJ('parc_tecnic?select=gestor&limit=1');hasG=true}catch(e){}}
+  const step=1000,cols='cp,client,model,tipus,marca,especial,servei,serie'+(S.adm?',codi':'')+(hasG?',gestor':''),q=o=>'parc_tecnic?select='+cols+'&order=id.asc&limit='+step+'&offset='+o;
   const [first,r0]=await getJ(q(0),{Prefer:'count=exact'});
   const m=/\/(\d+)/.exec(r0.headers.get('content-range')||'');const tot=m?+m[1]:null;
   let out=first.slice();
@@ -356,10 +357,11 @@ async function fetchParc(){
     pages.forEach(p=>{if(p)out.push(...p)})}
   else if(first.length===step){for(let o=step;;o+=step){const [p]=await getJ(q(o));out.push(...p);if(p.length<step)break}}   // si no arriba el total, a l'antiga
   let dt='';try{const [d]=await getJ('parc_tecnic?select=dt&limit=1');dt=d[0]?d[0].dt:''}catch(e){}
-  if(S.adm){try{const [n]=await getJ('tecnics?select=codi,nom&order=nom.asc');NOMS=Object.fromEntries(n.map(x=>[x.codi,x.nom]))}catch(e){}}
+  if(S.adm){try{const [n]=await getJ('tecnics?select=codi,nom&order=nom.asc');NOMS=Object.fromEntries(n.map(x=>[x.codi,x.nom]))}catch(e){}
+    try{const [g]=await getJ('tecnics?select=codi,gestor&gestor=not.is.null');GEST=Object.fromEntries(g.map(x=>[x.codi,x.gestor]))}catch(e){GEST={}}GLOAD=true;setTimeout(autoNames,1500)}
   return {rows:out,dt}}
 // Còpia al mòbil en format compacte (columnes amb diccionari) perquè l'app s'obri a l'instant
-function pack(D){const C=['cp','client','model','tipus','marca','especial','codi','servei','serie'],o={t:D.t,dt:D.dt,noms:D.noms,nx:D.nx,hm:D.hm,n:D.rows.length,c:{}};
+function pack(D){const C=['cp','client','model','tipus','marca','especial','codi','servei','serie','gestor'],o={t:D.t,dt:D.dt,noms:D.noms,nx:D.nx,hm:D.hm,n:D.rows.length,c:{}};
   C.forEach(c=>{if(!D.rows.length||!(c in D.rows[0]))return;const u=[],ix=new Map(),a=new Array(D.rows.length);D.rows.forEach((r,i)=>{const v=r[c]??'';let k=ix.get(v);if(k===undefined){k=u.length;u.push(v);ix.set(v,k)}a[i]=k});o.c[c]=[u,a]});return o}
 function unpack(o){if(!o)return null;if(o.rows)return o;const rows=new Array(o.n);for(let i=0;i<o.n;i++){const r={};for(const c in o.c)r[c]=o.c[c][0][o.c[c][1][i]];rows[i]=r}return{t:o.t,dt:o.dt,noms:o.noms,nx:o.nx,hm:o.hm,rows}}
 function loadMsg(p){if(DATA)return;$('pkl').innerHTML='<div class="pemp">Carregant el parc'+(p?' · '+p+'%':'')+'…</div>';$('ldgt').textContent='Carregant el parc… '+(p?p+'%':'');$('ldg').classList.remove('hide')}
@@ -446,10 +448,11 @@ async function encFor(codi,pub,set,nameOf){
   return rows.length}
 // Quan l'administrador obre l'app (o el robot la fa servir), xifra sola els noms per als tècnics que ja han creat la seva clau
 let AUTON=0;
-async function autoNames(){if(!S||!S.adm||S.codi!=='ADMIN'||NST!=='ok'||!NM.size||!DATA||!DATA.rows.length||!('codi' in DATA.rows[0]))return;
+async function autoNames(){if(!S||!S.adm||S.codi!=='ADMIN'||!GLOAD||NST!=='ok'||!NM.size||!DATA||!DATA.rows.length||!('codi' in DATA.rows[0]))return;
   if(Date.now()-AUTON<5*60e3)return;AUTON=Date.now();
   try{const keys=await rest('claus_tecnic?select=codi,pub');const cc=await rest('claus_contingut?select=codi,pub_id');const C=new Map(cc.map(c=>[c.codi,c.pub_id]));
     const per=new Map();DATA.rows.forEach(r=>{if(!r.client)return;if(!per.has(r.codi))per.set(r.codi,new Set());per.get(r.codi).add(r.client)});
+    for(const c in GEST){const z=GEST[c];const set=per.get(c)||new Set();DATA.rows.forEach(r=>{if(r.client&&r.gestor===z)set.add(r.client)});per.set(c,set)}
     const fets=[];for(const k of keys){if(k.codi==='ADMIN'||!per.has(k.codi))continue;if(C.get(k.codi)===await pubId(k.pub))continue;
       await encFor(k.codi,k.pub,per.get(k.codi),c=>NM.get(c));fets.push(k.codi)}
     if(fets.length)toast('Noms activats per a '+fets.map(c=>NOMS[c]||c).join(', '))}
@@ -459,6 +462,7 @@ async function encryptAll(file,log){
   if(!DATA||!DATA.rows.length||!('codi' in DATA.rows[0]))throw new Error('Primer cal tenir carregat tot el parc');
   const per=new Map();DATA.rows.forEach(r=>{if(!r.client)return;if(!per.has(r.codi))per.set(r.codi,new Set());per.get(r.codi).add(r.client)});
   per.set('ADMIN',new Set(DATA.rows.map(r=>r.client).filter(Boolean)));
+  for(const c in GEST){const z=GEST[c];const set=per.get(c)||new Set();DATA.rows.forEach(r=>{if(r.client&&r.gestor===z)set.add(r.client)});per.set(c,set)}
   const keys=await rest('claus_tecnic?select=codi,pub');const K=new Map(keys.map(k=>[k.codi,k.pub]));log('Claus trobades a Supabase: '+keys.length+(keys.length?' ('+keys.map(k=>k.codi).join(', ')+')':''));
   if(!K.has('ADMIN'))throw new Error('No trobo la teva clau d\'administrador a Supabase (claus trobades: '+keys.length+'). Ves a «Noms dels clients», escriu la teva contrasenya i prem «Activar», i torna-ho a provar.');
   const fet=[],falten=[];let tot=0;
@@ -853,7 +857,7 @@ if(AUTO){$('autof').onclick=()=>$('hfile').click();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Comprovació de versió: si n'hi ha una de nova, buida la memòria cau i recarrega sola
-const APPV='5.9';
+const APPV='6.0';
 (async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==APPV&&sessionStorage.getItem('upd')!==v){sessionStorage.setItem('upd',v);
     try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('parc-tec')).map(k=>caches.delete(k)))}catch(e){}
