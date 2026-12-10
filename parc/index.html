@@ -771,7 +771,12 @@ async function uploadHist(files,log){
   const moved=[...prev.entries()].filter(([s,c])=>own.has(s)&&own.get(s)!==c).map(([s])=>s);
   const kc=[...keys.keys()].filter(c=>c!=='ADMIN');
   const pend=kc.length?(await allRows('hist?select=servei,codi&txt=is.null&codi=in.'+encodeURIComponent('('+kc.map(c=>'"'+c+'"').join(',')+')'),log,'Revisant textos pendents de tècnics que ja tenen clau:')).map(x=>x.servei):[];
-  const redo=[...new Set(moved.concat(pend))];let nre=0;
+  // tècnics que han tornat a crear la clau (contrasenya oblidada): els seus avisos es tornen a xifrar amb la clau nova
+  let stale=[];if(kc.length){const hl=await allRows('hist_lots?select=codi,pub_id&codi=in.'+encodeURIComponent('('+kc.map(c=>'"'+c+'"').join(',')+')'));const PID=new Map();for(const c of kc)PID.set(c,await pubId(keys.get(c)));
+    const sc=[...new Set(hl.filter(x=>x.pub_id&&x.pub_id!==PID.get(x.codi)).map(x=>x.codi))];
+    if(sc.length)stale=(await allRows('hist?select=servei&codi=in.'+encodeURIComponent('('+sc.map(c=>'"'+c+'"').join(',')+')'),log,'Revisant claus noves:')).map(x=>x.servei)
+    for(const x of hl.filter(x=>x.pub_id&&x.pub_id!==PID.get(x.codi)))await rest('hist_lots?codi=eq.'+encodeURIComponent(x.codi)+'&pub_id=eq.'+encodeURIComponent(x.pub_id),{method:'DELETE',headers:{Prefer:'return=minimal'}})}
+  const redo=[...new Set(moved.concat(pend,stale))];let nre=0;
   if(redo.length){const ak=await keyGet('ADMIN');const AL=new Map();const aLot=async l=>{if(AL.has(l))return AL.get(l);const x=(await rest('hist_lots?select=clau,pub_id&codi=eq.ADMIN&lot=eq.'+encodeURIComponent(l)))[0];
       const raw=await CS.decrypt(RSA,ak.priv,b2u(x.clau));const k=await CS.importKey('raw',raw,'AES-GCM',false,['decrypt']);AL.set(l,k);return k};
     for(let i=0;i<redo.length;i+=80){log('Tornant a xifrar màquines per al seu tècnic actual: '+fmt(Math.min(i+80,redo.length))+' / '+fmt(redo.length));const ch=redo.slice(i,i+80),inL='('+ch.map(s=>'"'+s.replace(/"/g,'')+'"').join(',')+')';
@@ -848,7 +853,7 @@ if(AUTO){$('autof').onclick=()=>$('hfile').click();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Comprovació de versió: si n'hi ha una de nova, buida la memòria cau i recarrega sola
-const APPV='5.7';
+const APPV='5.8';
 (async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==APPV&&sessionStorage.getItem('upd')!==v){sessionStorage.setItem('upd',v);
     try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('parc-tec')).map(k=>caches.delete(k)))}catch(e){}
