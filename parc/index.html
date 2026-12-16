@@ -259,6 +259,10 @@ svg.s{width:17px;height:17px}
     <label class="file"><span class="ico g"><svg class="i"><use href="#i-doc"/></svg></span><span id="xfn">Triar el fitxer…</span><svg class="i s" style="color:#c7c7cc"><use href="#i-cr"/></svg><input id="xfile" type="file" accept=".xlsx,.xls,.csv,.txt"></label>
     <button class="row act" id="xbtn" type="button"><span class="ico b"><svg class="i"><use href="#i-shield"/></svg></span><span>Xifrar i pujar els noms</span></button>
     <div id="xlog"></div></div>
+   <div id="mscard"><div class="sh">Mapa dels gestors</div>
+   <div class="grp"><div class="stx" style="font-size:14px"><span id="mslog">Els canvis del mapa dels gestors (canvis de tècnic, baixes i altes) es passen sols a l'app quan l'obres com a ADMIN.</span></div>
+    <label class="file"><span class="ico g"><svg class="i"><use href="#i-doc"/></svg></span><span id="msfn">Carregar el mapa dels gestors (fitxer .html)…</span><svg class="i s" style="color:#c7c7cc"><use href="#i-cr"/></svg><input id="msfile" type="file" accept=".html,.htm"></label>
+    <button class="row act" id="msbtn" type="button"><span class="ico b"><svg class="i"><use href="#i-ref"/></svg></span><span>Sincronitzar ara</span></button></div></div>
    <div class="sh">Historial d'avisos</div>
    <div class="grp"><div class="stx" style="color:var(--mut);font-size:14px"><span id="hinfo">Puja l'exportació «Detalle acciones» (i, si vols, la de sol·licituds amb el símptoma).</span></div>
     <label class="file"><span class="ico g"><svg class="i"><use href="#i-doc"/></svg></span><span id="hfn">Triar els fitxers…</span><svg class="i s" style="color:#c7c7cc"><use href="#i-cr"/></svg><input id="hfile" type="file" accept=".xlsx,.xls,.csv,.txt" multiple></label>
@@ -358,7 +362,7 @@ async function fetchParc(){
   else if(first.length===step){for(let o=step;;o+=step){const [p]=await getJ(q(o));out.push(...p);if(p.length<step)break}}   // si no arriba el total, a l'antiga
   let dt='';try{const [d]=await getJ('parc_tecnic?select=dt&limit=1');dt=d[0]?d[0].dt:''}catch(e){}
   if(S.adm){try{const [n]=await getJ('tecnics?select=codi,nom&order=nom.asc');NOMS=Object.fromEntries(n.map(x=>[x.codi,x.nom]))}catch(e){}
-    try{const [g]=await getJ('tecnics?select=codi,gestor&gestor=not.is.null');GEST=Object.fromEntries(g.filter(x=>x.gestor&&/^[A-Z]{2}$/.test(x.gestor)).map(x=>[x.codi,x.gestor]))}catch(e){GEST={}}GLOAD=true;setTimeout(autoNames,1500)}
+    try{const [g]=await getJ('tecnics?select=codi,gestor&gestor=not.is.null');GEST=Object.fromEntries(g.filter(x=>x.gestor&&/^[A-Z]{2}$/.test(x.gestor)).map(x=>[x.codi,x.gestor]))}catch(e){GEST={}}GLOAD=true;setTimeout(autoNames,1500);setTimeout(()=>syncMapa(),2500)}
   return {rows:out,dt}}
 // Còpia al mòbil en format compacte (columnes amb diccionari) perquè l'app s'obri a l'instant
 function pack(D){const C=['cp','client','model','tipus','marca','especial','codi','servei','serie','gestor'],o={t:D.t,dt:D.dt,noms:D.noms,nx:D.nx,hm:D.hm,n:D.rows.length,c:{}};
@@ -453,10 +457,59 @@ async function autoNames(){if(!S||!S.adm||S.codi!=='ADMIN'||!GLOAD||NST!=='ok'||
   try{const keys=await rest('claus_tecnic?select=codi,pub');const cc=await rest('claus_contingut?select=codi,pub_id');const C=new Map(cc.map(c=>[c.codi,c.pub_id]));
     const per=new Map();DATA.rows.forEach(r=>{if(!r.client)return;if(!per.has(r.codi))per.set(r.codi,new Set());per.get(r.codi).add(r.client)});
     for(const c in GEST){const z=GEST[c];if(!z)continue;const set=per.get(c)||new Set();DATA.rows.forEach(r=>{if(r.client&&r.gestor===z)set.add(r.client)});per.set(c,set)}
-    const fets=[];for(const k of keys){if(k.codi==='ADMIN'||!per.has(k.codi))continue;if(C.get(k.codi)===await pubId(k.pub))continue;
+    const NR=new Set(ls.get('pt_nredo')||[]);
+    const fets=[];for(const k of keys){if(k.codi==='ADMIN'||!per.has(k.codi))continue;if(C.get(k.codi)===await pubId(k.pub)&&!NR.has(k.codi))continue;
       await encFor(k.codi,k.pub,per.get(k.codi),c=>NM.get(c));fets.push(k.codi)}
+    ls.del('pt_nredo');
     if(fets.length)toast('Noms activats per a '+fets.map(c=>NOMS[c]||c).join(', '));AUTON=Date.now()}
   catch(e){AUTON=0;console.warn('autoNames',e)}}
+// ---------------- Sincronització amb el mapa dels gestors (taula canvis_mapa) ----------------
+// El mapa desa els canvis com a esdeveniments sobre la seva base (CTD). L'ADMIN els reprodueix igual que el mapa
+// i aplica el resultat a parc_tecnic: tècnic de cada servei, baixes i altes. La base es carrega una vegada des del fitxer del mapa.
+const TYM=['GD','GF','PP','3D'];let MSYNC=false,MSLAST=0;
+function ctdFrom(txt){const i=txt.indexOf('const CTD=');if(i<0)return null;const j=txt.indexOf('{',i);let d=0,q=false,e=false,k=j;
+  for(;k<txt.length;k++){const ch=txt[k];if(q){if(e)e=false;else if(ch==='\\')e=true;else if(ch==='"')q=false;continue}if(ch==='"')q=true;else if(ch==='{')d++;else if(ch==='}'){d--;if(!d)break}}
+  return JSON.parse(txt.slice(j,k+1))}
+const baseGet=()=>idbDo('readonly',s=>s.get('__mapa_base')).catch(()=>null);
+const basePut=v=>idbDo('readwrite',s=>s.put(v,'__mapa_base'));
+async function loadBase(file){const C=ctdFrom(await file.text());if(!C||!C.id||!Array.isArray(C.n)||!Array.isArray(C.t))throw new Error('Aquest fitxer no és el mapa dels gestors');
+  const b={id:C.id,dt:C.dt||'',n:C.n,t:Array.from(C.t,x=>C.tx[x][0]),cp:Array.from(C.cp,x=>C.cps[x])};await basePut(b);return b}
+function msUI(t){const el=$('mslog');if(el&&t)el.textContent=t}
+async function syncMapa(manual){
+  if(!S||S.codi!=='ADMIN'||MSYNC||!DATA||!DATA.rows.length||!('codi' in DATA.rows[0]))return;
+  if(!manual&&Date.now()-MSLAST<10*60e3)return;MSYNC=true;MSLAST=Date.now();
+  try{const B=await baseGet();if(!B){msUI('Falta carregar una vegada el fitxer del mapa dels gestors (MapaTecnicos_GESTORS…html) des d\'aquest dispositiu.');return}
+    const ev=[];for(let off=0;;off+=1000){const pg=await rest('canvis_mapa?select=seq,id,t,payload&base=eq.'+encodeURIComponent(B.id)+'&order=seq.asc&limit=1000&offset='+off);ev.push(...pg);if(pg.length<1000)break}
+    const E=new Map();ev.forEach(r=>{const p=r.payload;if(!p||typeof p!=='object'||typeof r.id!=='string'||E.has(r.id))return;E.set(r.id,Object.assign({},p,{id:r.id,t:+r.t}))});
+    const dead=new Set();E.forEach(e=>{if(typeof e.u==='string')dead.add(e.u)});
+    const live=[...E.values()].filter(e=>typeof e.u!=='string'&&!dead.has(e.id)).sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1));
+    const N=B.n.length,T=B.t.slice(),BX=new Uint8Array(N),ok=i=>Number.isInteger(i)&&i>=0&&i<N;
+    live.forEach(e=>{if(e.k==='bx'&&Array.isArray(e.p))e.p.forEach(i=>{if(ok(i))BX[i]=1})});
+    live.forEach(e=>{if(e.k||typeof e.to!=='string'||!Array.isArray(e.p))return;e.p.forEach(i=>{if(ok(i)&&!(e.cp&&B.cp[i]!==e.cp))T[i]=e.to})});
+    const want=new Map(),baixa=new Set();for(let i=0;i<N;i++){if(BX[i])baixa.add(B.n[i]);else want.set(B.n[i],T[i])}
+    const AL=new Map(),RET=new Set();live.forEach(e=>{if(e.k!=='al'||!Array.isArray(e.a))return;e.a.forEach(x=>{if(!Array.isArray(x)||typeof x[0]!=='string')return;
+      if(x[2]){AL.set(x[0],{codi:String(x[2]),gestor:/^(SO|AG|SL)$/.test(x[3])?x[3]:null,cp:String(x[4]||''),tipus:TYM[+x[5]]||String(x[5]||'GD')});RET.delete(x[0])}else{AL.delete(x[0]);RET.add(x[0])}})});
+    AL.forEach((v,k)=>{if(!want.has(k))want.set(k,v.codi)});
+    const have=new Map();DATA.rows.forEach(r=>{if(r.servei)have.set(r.servei,r.codi)});
+    const upd=new Map(),del=[],ins=[],touched=new Set();
+    have.forEach((c,sv)=>{if(baixa.has(sv)||(RET.has(sv)&&!B.n.includes(sv))){del.push(sv);touched.add(c);return}const w=want.get(sv);if(w&&w!==c){if(!upd.has(w))upd.set(w,[]);upd.get(w).push(sv);touched.add(c);touched.add(w)}});
+    const hasG='gestor' in DATA.rows[0];AL.forEach((v,sv)=>{if(!have.has(sv)&&!baixa.has(sv)){const r={servei:sv,codi:v.codi,cp:v.cp,tipus:v.tipus};if(hasG)r.gestor=v.gestor;ins.push(r);touched.add(v.codi)}});
+    const nU=[...upd.values()].reduce((a,b)=>a+b.length,0);
+    if(!nU&&!del.length&&!ins.length){msUI('Al dia amb el mapa dels gestors (base del '+B.dt+', '+live.length+' canvis).');return}
+    if(nU+del.length>1500&&!(manual&&confirm('El mapa dels gestors canviaria '+(nU+del.length)+' serveis de l\'app. És correcte?'))){msUI('Hi ha '+nU+' canvis de tècnic i '+del.length+' baixes pendents. Són molts: comprova que el fitxer del mapa carregat és l\'últim i prem «Sincronitzar ara».');return}
+    msUI('Aplicant els canvis del mapa: '+nU+' canvis de tècnic, '+del.length+' baixes, '+ins.length+' altes…');
+    const inl=a=>'('+a.map(x=>'"'+String(x).replace(/"/g,'')+'"').join(',')+')';
+    for(const [c,L] of upd)for(let i=0;i<L.length;i+=100)await rest('parc_tecnic?servei=in.'+encodeURIComponent(inl(L.slice(i,i+100))),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({codi:c})});
+    for(let i=0;i<del.length;i+=100)await rest('parc_tecnic?servei=in.'+encodeURIComponent(inl(del.slice(i,i+100))),{method:'DELETE',headers:{Prefer:'return=minimal'}});
+    for(let i=0;i<ins.length;i+=500)await rest('parc_tecnic',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(ins.slice(i,i+500))});
+    const nr=new Set(ls.get('pt_nredo')||[]);touched.forEach(c=>c&&nr.add(c));ls.set('pt_nredo',[...nr]);
+    msUI('Fet ('+new Date().toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'})+'): '+nU+' canvis de tècnic, '+del.length+' baixes i '+ins.length+' altes passades a l\'app.');
+    toast('Parc actualitzat amb el mapa dels gestors');AUTON=0;await refresh(true)}
+  catch(e){msUI('No s\'han pogut passar els canvis del mapa: '+(/permission|42501|403|401/i.test(e.message)?'falta executar el fitxer 12_sincronitzar_mapa.sql a Supabase':e.message));console.warn('syncMapa',e)}
+  finally{MSYNC=false}}
+$('msfile').onchange=async()=>{const f=$('msfile').files[0];if(!f)return;try{const b=await loadBase(f);$('msfn').textContent='Mapa carregat: base del '+b.dt+' ('+b.n.length.toLocaleString('ca-ES')+' serveis)';await syncMapa(true)}catch(e){toast(e.message,4000)}};
+$('msbtn').onclick=()=>syncMapa(true);
+setInterval(()=>{if(S&&S.codi==='ADMIN')syncMapa()},5*60e3);
 // L'administrador amb l'app oberta activa els noms dels tècnics a mesura que entren (cada minut)
 setInterval(()=>{if(S&&S.codi==='ADMIN')autoNames()},60e3);
 // El tècnic que espera els noms els rep sol, sense tornar a obrir l'app
@@ -487,7 +540,7 @@ $('xbtn').onclick=async()=>{const f=$('xfile').files[0];if(!f){toast('Tria prime
 let map,LAY,PAGE='map';
 function start(){STARTED=true;
   $('an').textContent=S.nom||'—';$('ac').textContent=S.codi;$('pkn').textContent=S.nom||('Tècnic '+S.codi);
-  DATA=unpack(ls.get('pt_data_'+S.codi));if(!DATA)loadMsg(0);if(DATA&&DATA.noms)NOMS=DATA.noms;$('tpill').classList.toggle('hide',!S.adm);$('xcard').classList.toggle('hide',!S.adm);$('pkt').classList.toggle('hide',!S.adm);
+  DATA=unpack(ls.get('pt_data_'+S.codi));if(!DATA)loadMsg(0);if(DATA&&DATA.noms)NOMS=DATA.noms;$('tpill').classList.toggle('hide',!S.adm);$('xcard').classList.toggle('hide',!S.adm);$('mscard').classList.toggle('hide',S.codi!=='ADMIN');$('pkt').classList.toggle('hide',!S.adm);
   const go=async()=>{await decNames().catch(()=>{});if(DATA&&DATA.hm){HM=DATA.hm;buildHS()}render();namesUI();histInfo();refresh(true)};
   if(CPS)go();else fetch('cps.json').then(r=>r.json()).then(j=>{CPS=new Map(j.cp.map(o=>[o[0],o]));go()}).catch(()=>{CPS=new Map();go()})}
 
@@ -861,7 +914,7 @@ if(AUTO){$('autof').onclick=()=>$('hfile').click();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Comprovació de versió: si n'hi ha una de nova, buida la memòria cau i recarrega sola
-const APPV='6.3';
+const APPV='6.4';
 (async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==APPV&&sessionStorage.getItem('upd')!==v){sessionStorage.setItem('upd',v);
     try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('parc-tec')).map(k=>caches.delete(k)))}catch(e){}
